@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import { useWidgetOrder } from '@/lib/context/WidgetOrderContext';
-import { WidgetId } from '@/lib/types/weather';
+import { useWidgetOrder } from '@/contexts';
+import { WidgetId } from '@/types/weather';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { ChevronUp, ChevronDown, EyeOff, GripVertical } from 'lucide-react';

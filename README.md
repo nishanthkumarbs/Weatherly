@@ -144,13 +144,11 @@ Weatherly/
 ├── public/
 │   ├── manifest.json              # PWA Web App Manifest
 │   ├── sw.js                      # Service Worker (offline cache + Web Push listener)
-│   ├── favicon.ico
-│   └── *.svg                      # Application assets
+│   └── favicon.ico
 ├── src/
 │   ├── app/
 │   │   ├── api/
 │   │   │   ├── geocoding/         # City search autocomplete & reverse coordinates
-│   │   │   ├── historical/        # Climate baseline comparisons
 │   │   │   ├── historical-normal/ # Open-Meteo 10-year historical climate archive
 │   │   │   ├── map-tiles/         # Secure radar/weather map tile proxy
 │   │   │   ├── multi-model/       # ECMWF, GFS, ICON multi-model comparison
@@ -160,28 +158,20 @@ Weatherly/
 │   │   ├── layout.tsx             # Root layout, fonts, PWA registration & metadata
 │   │   └── page.tsx               # Main Dashboard page
 │   ├── components/
-│   │   ├── activities/            # Outdoor activity advisor & gear warnings
-│   │   ├── airquality/            # AQI (US EPA) & Pollen tracker widgets
-│   │   ├── alerts/                # Severe weather banners & expandable advisories
-│   │   ├── astronomy/             # Sun trajectory arc & moon phase visualizer
-│   │   ├── background/            # Procedural dynamic sky gradients & rain FX
 │   │   ├── dashboard/             # @dnd-kit WidgetContainer, Customizer & Grid
-│   │   ├── forecast/              # Hero card, Hourly curve, Daily list, Minutely nowcast
-│   │   ├── map/                   # RainViewer radar, Leaflet map & fullscreen modal
-│   │   ├── navigation/            # Header, search autocomplete, unit toggles & settings
-│   │   ├── providers/             # Unified context providers wrapper
-│   │   └── pwa/                   # PWA Service Worker lifecycle registration
-│   └── lib/
-│       ├── api/
-│       │   ├── cache.ts           # Server-side in-memory cache with TTL eviction
-│       │   ├── mock-weather.ts    # Realistic simulated fallback engine
-│       │   ├── openweather.ts     # OpenWeatherMap client (3.0 + 2.5 fallback)
-│       │   ├── push-subscriptions.ts # Web Push VAPID configuration & subscriber store
-│       │   ├── tomorrow.ts        # Tomorrow.io client (1m nowcast & pollen)
-│       │   └── weather-service.ts # Unified meteorological orchestrator
-│       ├── context/               # Weather, Units, Theme & WidgetOrder contexts
-│       ├── types/                 # TypeScript interfaces and models
-│       └── utils/                 # Unit conversions, compass calculations & icon mapping
+│   │   ├── layout/                # Header, Providers, PwaRegister & WeatherBackground
+│   │   ├── ui/                    # Reusable UI primitives (WeatherIcon)
+│   │   └── widgets/
+│   │       ├── activities/        # Outdoor activity advisor & gear warnings
+│   │       ├── airquality/        # AQI (US EPA) & Pollen tracker widgets
+│   │       ├── alerts/            # Severe weather banners & expandable advisories
+│   │       ├── astronomy/         # Sun trajectory arc & moon phase visualizer
+│   │       ├── forecast/          # Hero card, Hourly curve, Daily list, Minutely nowcast
+│   │       └── map/               # RainViewer radar, Leaflet map & fullscreen modal
+│   ├── contexts/                  # Weather, Units, Theme & WidgetOrder contexts
+│   ├── services/                  # Server-side API clients, cache, mock engine & Web Push
+│   ├── types/                     # TypeScript interfaces and models
+│   └── utils/                     # Unit conversions & formatting utilities
 ├── .env.example                   # Environment configuration template
 ├── LICENSE                        # MIT License
 ├── package.json

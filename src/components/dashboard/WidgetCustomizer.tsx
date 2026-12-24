@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useWidgetOrder } from '@/lib/context/WidgetOrderContext';
-import { SlidersHorizontal, Check, RotateCcw, X, Eye, EyeOff, ArrowUp, ArrowDown } from 'lucide-react';
+import { useWidgetOrder } from '@/contexts';
+import { SlidersHorizontal, RotateCcw, X, Eye, EyeOff, ArrowUp, ArrowDown } from 'lucide-react';
 
 export function WidgetCustomizer() {
   const [isOpen, setIsOpen] = useState(false);
