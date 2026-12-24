@@ -9,14 +9,14 @@ export async function GET(request: NextRequest) {
 
     const roundedLat = Math.round(lat * 100) / 100;
     const roundedLon = Math.round(lon * 100) / 100;
-    const cacheKey = `multi_model_${roundedLat}_${roundedLon}`;
+    const cacheKey = `multi_model_v2_${roundedLat}_${roundedLon}`;
 
     const cached = serverCache.get(cacheKey);
     if (cached) {
       return NextResponse.json(cached);
     }
 
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${roundedLat}&longitude=${roundedLon}&hourly=temperature_2m&models=ecmwf_ifs025,gfs_seamless,icon_seamless&forecast_days=3`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${roundedLat}&longitude=${roundedLon}&hourly=temperature_2m&daily=temperature_2m_max,temperature_2m_min&models=ecmwf_ifs025,gfs_seamless,icon_seamless&forecast_days=7&timezone=auto`;
 
     const res = await fetch(url);
     if (!res.ok) {
@@ -59,13 +59,53 @@ export async function GET(request: NextRequest) {
       };
     });
 
-    // Compute overall confidence score across 48 hours
+    // Weekly 7-day daily ensemble spread (mean daily max across models)
+    const dailyTimes: string[] = data.daily?.time || [];
+    const dMaxEcmwf: number[] = data.daily?.temperature_2m_max_ecmwf_ifs025 || [];
+    const dMaxGfs: number[] = data.daily?.temperature_2m_max_gfs_seamless || [];
+    const dMaxIcon: number[] = data.daily?.temperature_2m_max_icon_seamless || [];
+
+    const days = dailyTimes.slice(0, 7).map((dateStr, i) => {
+      const e = dMaxEcmwf[i] ?? 22;
+      const g = dMaxGfs[i] ?? e;
+      const ic = dMaxIcon[i] ?? e;
+      const min = Math.round(Math.min(e, g, ic) * 10) / 10;
+      const max = Math.round(Math.max(e, g, ic) * 10) / 10;
+      const spread = Math.round((max - min) * 10) / 10;
+      const avg = Math.round(((e + g + ic) / 3) * 10) / 10;
+
+      let confidence: 'High' | 'Moderate' | 'Fair' = 'High';
+      if (spread > 3.0) confidence = 'Fair';
+      else if (spread > 1.6) confidence = 'Moderate';
+
+      const d = new Date(`${dateStr}T12:00:00`);
+      const label = i === 0 ? 'Today' : d.toLocaleDateString([], { weekday: 'short' });
+
+      return {
+        time: label,
+        isoTime: dateStr,
+        ecmwf: Math.round(e * 10) / 10,
+        gfs: Math.round(g * 10) / 10,
+        icon: Math.round(ic * 10) / 10,
+        min,
+        max,
+        spread,
+        avg,
+        confidence,
+      };
+    });
+
     const avgSpread = hours.reduce((sum, h) => sum + h.spread, 0) / (hours.length || 1);
     const overallConfidence =
-      avgSpread <= 1.5 ? 'High (90%+ agreement)' : avgSpread <= 2.5 ? 'Moderate (75% agreement)' : 'Fair (high variance)';
+      avgSpread <= 1.5
+        ? 'High (90%+ agreement)'
+        : avgSpread <= 2.5
+        ? 'Moderate (75% agreement)'
+        : 'Fair (high variance)';
 
     const result = {
       hours,
+      days,
       models: ['ECMWF IFS (European)', 'GFS (NOAA / US)', 'ICON (German Weather Service)'],
       overallConfidence,
       avgSpread: Math.round(avgSpread * 10) / 10,
