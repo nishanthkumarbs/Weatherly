@@ -48,14 +48,14 @@ export function MinutelyNowcast() {
   const yDomainMax = precipUnit === 'inch' ? Math.max(0.2, Math.ceil(maxIntensity * 10) / 10) : Math.max(3, Math.ceil(maxIntensity));
 
   return (
-    <div className="glass-panel p-6 space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+    <div className="glass-panel p-4 sm:p-6 space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex-shrink-0">
             <Clock className="w-4 h-4" />
           </div>
-          <div>
-            <h3 className="font-bold text-base text-primary flex items-center gap-2">
+          <div className="min-w-0">
+            <h3 className="font-bold text-sm sm:text-base text-primary flex items-center flex-wrap gap-1.5 sm:gap-2">
               <span>60-Minute Precipitation Nowcast</span>
               <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded surface-pill text-secondary border border-subtle">
                 Tomorrow.io
@@ -65,11 +65,11 @@ export function MinutelyNowcast() {
           </div>
         </div>
 
-        <div className={`px-3 py-1.5 rounded-full border text-xs font-semibold flex items-center gap-2 ${badgeColor}`}>
+        <div className={`px-3 py-1.5 rounded-full border text-[11px] sm:text-xs font-semibold flex items-center gap-2 self-start sm:self-auto ${badgeColor}`}>
           {isRainingNow || rainIndex !== -1 ? (
-            <CloudRain className="w-3.5 h-3.5" />
+            <CloudRain className="w-3.5 h-3.5 flex-shrink-0" />
           ) : (
-            <CheckCircle2 className="w-3.5 h-3.5" />
+            <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
           )}
           <span>{nowcastHeadline}</span>
         </div>
@@ -126,14 +126,14 @@ export function MinutelyNowcast() {
         </ResponsiveContainer>
       </div>
 
-      <div className="flex items-center justify-between text-[11px] text-muted border-t border-subtle pt-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] sm:text-[11px] text-muted border-t border-subtle pt-2.5">
         <span>
           Intensity scale:{' '}
           {precipUnit === 'inch'
             ? 'Light (0.01–0.04 in/h) · Moderate (0.04–0.1 in/h) · Heavy (>0.1 in/h)'
             : 'Light (0.1–1 mm/h) · Moderate (1–2.5 mm/h) · Heavy (>2.5 mm/h)'}
         </span>
-        <span className="font-mono">Updated continuously</span>
+        <span className="font-mono flex-shrink-0">Updated continuously</span>
       </div>
     </div>
   );

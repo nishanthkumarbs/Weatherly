@@ -5,21 +5,6 @@ import { useWeather, useWidgetOrder } from '@/contexts';
 import { WidgetId } from '@/types/weather';
 
 import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent,
-} from '@dnd-kit/core';
-import {
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
-
-import {
   SevereAlertBanner,
   CurrentHeroCard,
   MinutelyNowcast,
@@ -41,37 +26,19 @@ import { AlertTriangle, RotateCw } from 'lucide-react';
 
 export function WeatherDashboard() {
   const { data, loading, error, refreshWeather, isOffline, cachedTime } = useWeather();
-  const { widgets, reorderWidgets } = useWidgetOrder();
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 5,
-      },
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
-  );
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (over && active.id !== over.id) {
-      reorderWidgets(active.id as WidgetId, over.id as WidgetId);
-    }
-  };
+  const { widgets } = useWidgetOrder();
 
   // Loading skeleton screen
   if (loading && !data) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div className="h-64 rounded-3xl bg-white/5 border border-white/5 animate-pulse" />
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-4 sm:space-y-6">
+        <div className="h-56 sm:h-64 rounded-2xl sm:rounded-3xl bg-white/5 border border-white/5 animate-pulse" />
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-28 rounded-2xl bg-white/5 border border-white/5 animate-pulse" />
+            <div key={i} className="h-24 sm:h-28 rounded-2xl bg-white/5 border border-white/5 animate-pulse" />
           ))}
         </div>
-        <div className="h-72 rounded-3xl bg-white/5 border border-white/5 animate-pulse" />
+        <div className="h-64 sm:h-72 rounded-2xl sm:rounded-3xl bg-white/5 border border-white/5 animate-pulse" />
       </div>
     );
   }
@@ -175,16 +142,16 @@ export function WeatherDashboard() {
   };
 
   return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
       {/* Saved Locations Watchlist */}
       <SavedLocationsBar />
 
       {/* Offline Mode Indicator */}
       {isOffline && (
-        <div className="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs flex items-center justify-between shadow-lg">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-            <span>
+        <div className="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-lg">
+          <div className="flex items-start sm:items-center gap-2 min-w-0">
+            <span className="w-2 h-2 mt-1 sm:mt-0 rounded-full bg-amber-400 animate-ping flex-shrink-0" />
+            <span className="leading-relaxed">
               <strong>Offline Mode:</strong> Network disconnected. Displaying telemetry cached at{' '}
               {cachedTime || 'recently'}.
             </span>
@@ -192,19 +159,15 @@ export function WeatherDashboard() {
           <button
             type="button"
             onClick={() => refreshWeather()}
-            className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-semibold transition-colors"
+            className="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-semibold transition-colors flex-shrink-0"
           >
             Reconnect
           </button>
         </div>
       )}
 
-      {/* Drag and Drop Sortable Widgets Feed */}
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext items={widgets.map((w) => w.id)} strategy={verticalListSortingStrategy}>
-          <div className="space-y-6">{widgets.map((widget) => renderWidget(widget.id))}</div>
-        </SortableContext>
-      </DndContext>
+      {/* Customizable Widgets Feed */}
+      <div className="space-y-4 sm:space-y-6">{widgets.map((widget) => renderWidget(widget.id))}</div>
 
       {/* Fullscreen Radar Modal */}
       <WeatherMapModal />

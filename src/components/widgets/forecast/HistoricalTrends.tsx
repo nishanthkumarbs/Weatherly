@@ -27,22 +27,22 @@ export function HistoricalTrends() {
       : `Today is ${absDeltaFormatted} cooler than the ${h.baselinePeriod.toLowerCase()} for this date.`;
 
   return (
-    <div className="glass-panel p-6 space-y-4">
+    <div className="glass-panel p-4 sm:p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-orange-500/10 text-orange-400 border border-orange-500/20">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="p-2 rounded-xl bg-orange-500/10 text-orange-400 border border-orange-500/20 flex-shrink-0">
             <History className="w-4 h-4" />
           </div>
-          <div>
-            <h3 className="font-bold text-base text-primary">Historical Climate Comparison</h3>
+          <div className="min-w-0">
+            <h3 className="font-bold text-sm sm:text-base text-primary">Historical Climate Comparison</h3>
             <p className="text-xs text-muted">Comparing current telemetry to {h.baselinePeriod}</p>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
         {/* Temperature Delta Card */}
-        <div className="p-4 rounded-2xl surface-subcard border border-subtle space-y-2">
+        <div className="p-3.5 sm:p-4 rounded-2xl surface-subcard border border-subtle space-y-2">
           <div className="flex items-center justify-between text-xs text-muted">
             <span>Temperature Anomaly</span>
             {isWarmer ? (
@@ -52,8 +52,8 @@ export function HistoricalTrends() {
             ) : null}
           </div>
 
-          <div className="flex items-baseline gap-2">
-            <span className={`text-3xl font-black ${isWarmer ? 'text-rose-400' : isColder ? 'text-sky-400' : 'text-primary'}`}>
+          <div className="flex items-baseline flex-wrap gap-2">
+            <span className={`text-2xl sm:text-3xl font-black ${isWarmer ? 'text-rose-400' : isColder ? 'text-sky-400' : 'text-primary'}`}>
               {formattedDelta}
             </span>
             <span className="text-xs text-muted">vs Normal</span>
@@ -66,14 +66,14 @@ export function HistoricalTrends() {
         </div>
 
         {/* Precipitation Anomaly */}
-        <div className="p-4 rounded-2xl surface-subcard border border-subtle space-y-2">
+        <div className="p-3.5 sm:p-4 rounded-2xl surface-subcard border border-subtle space-y-2">
           <div className="flex items-center justify-between text-xs text-muted">
             <span>Precipitation Delta</span>
             <Droplets className="w-4 h-4 text-cyan-400" />
           </div>
 
-          <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black text-cyan-400">
+          <div className="flex items-baseline flex-wrap gap-2">
+            <span className="text-2xl sm:text-3xl font-black text-cyan-400">
               {formatPrecipitation(h.currentPrecip, precipUnit)}
             </span>
             <span className="text-xs text-muted">vs {formatPrecipitation(h.normalPrecip, precipUnit)} avg</span>
@@ -85,7 +85,7 @@ export function HistoricalTrends() {
         </div>
 
         {/* Historical Records for Date */}
-        <div className="p-4 rounded-2xl surface-subcard border border-subtle space-y-2">
+        <div className="p-3.5 sm:p-4 rounded-2xl surface-subcard border border-subtle space-y-2">
           <div className="flex items-center justify-between text-xs text-muted">
             <span>Date Climate Extremes</span>
             <Award className="w-4 h-4 text-amber-400" />

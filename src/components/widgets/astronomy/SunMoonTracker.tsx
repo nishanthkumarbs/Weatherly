@@ -30,27 +30,27 @@ export function SunMoonTracker() {
   const moonIllumination = Math.round((1 - Math.abs(moonPhase - 0.5) * 2) * 100);
 
   return (
-    <div className="glass-panel p-6 space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+    <div className="glass-panel p-4 sm:p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex-shrink-0">
             <Sun className="w-4 h-4" />
           </div>
-          <div>
-            <h3 className="font-bold text-base text-primary">Sun &amp; Moon Astronomy</h3>
+          <div className="min-w-0">
+            <h3 className="font-bold text-sm sm:text-base text-primary">Sun &amp; Moon Astronomy</h3>
             <p className="text-xs text-muted">Daylight trajectory &amp; lunar cycle</p>
           </div>
         </div>
 
-        <span className="text-xs font-semibold px-2.5 py-1 rounded-full surface-pill border border-subtle text-secondary">
+        <span className="text-xs font-semibold px-2.5 py-1 rounded-full surface-pill border border-subtle text-secondary flex-shrink-0">
           {isDay ? 'Daytime' : 'Nighttime'}
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
         {/* Sun Trajectory Arc */}
-        <div className="p-4 rounded-2xl surface-subcard border border-subtle space-y-4">
-          <div className="flex items-center justify-between text-xs text-muted">
+        <div className="p-3.5 sm:p-4 rounded-2xl surface-subcard border border-subtle space-y-3 sm:space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-muted">
             <span className="flex items-center gap-1.5 text-amber-400 font-semibold">
               <Sunrise className="w-4 h-4" /> Sunrise {sunriseStr}
             </span>
@@ -116,17 +116,17 @@ export function SunMoonTracker() {
         </div>
 
         {/* Moon Phase Details */}
-        <div className="p-4 rounded-2xl surface-subcard border border-subtle flex items-center justify-between gap-4">
-          <div className="space-y-1.5">
+        <div className="p-3.5 sm:p-4 rounded-2xl surface-subcard border border-subtle flex items-center justify-between gap-3 sm:gap-4">
+          <div className="space-y-1.5 min-w-0">
             <div className="flex items-center gap-2 text-indigo-300 font-semibold text-xs">
-              <Moon className="w-4 h-4" />
+              <Moon className="w-4 h-4 flex-shrink-0" />
               <span>Lunar Phase</span>
             </div>
-            <h4 className="text-lg font-bold text-primary">{moonName}</h4>
+            <h4 className="text-base sm:text-lg font-bold text-primary">{moonName}</h4>
             <p className="text-xs text-muted">
               Illumination: <strong className="text-primary">{moonIllumination}%</strong>
             </p>
-            <div className="h-1.5 w-32 surface-track rounded-full overflow-hidden mt-2">
+            <div className="h-1.5 w-24 sm:w-32 surface-track rounded-full overflow-hidden mt-2">
               <div
                 className="h-full bg-indigo-400 rounded-full"
                 style={{ width: `${moonIllumination}%` }}
@@ -135,7 +135,7 @@ export function SunMoonTracker() {
           </div>
 
           {/* Moon Visual Sphere */}
-          <div className="relative w-20 h-20 rounded-full bg-slate-900 border-2 border-slate-700 flex items-center justify-center shadow-inner overflow-hidden flex-shrink-0">
+          <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-900 border-2 border-slate-700 flex items-center justify-center shadow-inner overflow-hidden flex-shrink-0">
             {/* Crater details */}
             <div className="absolute w-3 h-3 rounded-full bg-slate-800/80 top-3 left-4" />
             <div className="absolute w-4 h-4 rounded-full bg-slate-800/60 bottom-4 right-3" />

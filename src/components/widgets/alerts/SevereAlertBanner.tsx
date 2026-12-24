@@ -24,7 +24,7 @@ export function SevereAlertBanner() {
   };
 
   return (
-    <div className="space-y-2 mb-6">
+    <div className="space-y-2 mb-4 sm:mb-6">
       {activeAlerts.map((alert) => {
         const isExpanded = expandedId === alert.id;
         const isWarning = alert.severity === 'warning';
@@ -45,7 +45,7 @@ export function SevereAlertBanner() {
         return (
           <div
             key={alert.id}
-            className={`rounded-2xl border backdrop-blur-xl p-4 transition-all shadow-xl cursor-pointer ${colorClasses}`}
+            className={`rounded-2xl border backdrop-blur-xl p-3.5 sm:p-4 transition-all shadow-xl cursor-pointer ${colorClasses}`}
             onClick={() => toggleExpand(alert.id)}
           >
             <div className="flex items-start justify-between gap-3">
@@ -81,7 +81,7 @@ export function SevereAlertBanner() {
             {isExpanded && (
               <div className="mt-3 pt-3 border-t border-white/10 text-xs text-slate-200 space-y-2">
                 <p className="leading-relaxed whitespace-pre-line">{alert.description}</p>
-                <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
                   <span>Issued by: {alert.senderName}</span>
                   <span>
                     Valid until: {new Date(alert.end * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

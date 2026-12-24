@@ -165,29 +165,29 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 w-full backdrop-blur-xl surface-header border-b border-subtle transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-4">
         {/* Brand Logo */}
-        <div className="flex items-center gap-3 flex-shrink-0">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-500 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 text-white font-black text-xl">
+        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-cyan-500 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 text-white font-black text-base sm:text-xl">
             W
           </div>
-          <div className="hidden sm:block">
+          <div>
             <div className="flex items-center gap-1.5">
-              <span className="font-extrabold text-lg tracking-tight text-primary">
+              <span className="font-extrabold text-sm sm:text-lg tracking-tight text-primary">
                 Weatherly
               </span>
-              <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+              <span className="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
                 PRO
               </span>
             </div>
-            <p className="text-[11px] text-muted font-medium">Hyperlocal Precision</p>
+            <p className="hidden sm:block text-[11px] text-muted font-medium">Hyperlocal Precision</p>
           </div>
         </div>
 
         {/* Search Bar & Geolocation Autocomplete */}
-        <div ref={searchRef} className="relative flex-1 max-w-lg">
+        <div ref={searchRef} className="relative order-3 sm:order-none basis-full sm:basis-auto sm:flex-1 sm:max-w-lg min-w-0">
           <div className="relative flex items-center">
-            <Search className="absolute left-3.5 w-4 h-4 text-muted pointer-events-none" />
+            <Search className="absolute left-3 sm:left-3.5 w-4 h-4 text-muted pointer-events-none" />
             <input
               type="text"
               id="city-search-input"
@@ -197,9 +197,9 @@ export function Header() {
                 setDropdownOpen(true);
               }}
               onFocus={() => setDropdownOpen(true)}
-              placeholder="Search city, postal code, or airport... (Press /)"
+              placeholder="Search city, postal code, or airport... (/)"
               aria-label="Search city, postal code, or airport"
-              className="w-full pl-10 pr-20 py-2 text-sm rounded-full surface-input border placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/50 transition-all shadow-inner"
+              className="w-full pl-9 sm:pl-10 pr-16 sm:pr-20 py-1.5 sm:py-2 text-xs sm:text-sm rounded-full surface-input border placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/50 transition-all shadow-inner"
             />
 
             <div className="absolute right-1.5 flex items-center gap-1">
@@ -263,7 +263,7 @@ export function Header() {
         </div>
 
         {/* Right Action Tools */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
           {/* Online / Offline Sync Status Pill */}
           {data && (
             <div
@@ -356,7 +356,7 @@ export function Header() {
             </button>
 
             {settingsOpen && (
-              <div className="absolute right-0 mt-2 w-72 p-4 surface-popover backdrop-blur-2xl border border-subtle rounded-2xl shadow-2xl z-50 space-y-3.5">
+              <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] max-h-[80vh] overflow-y-auto custom-scrollbar p-4 surface-popover backdrop-blur-2xl border border-subtle rounded-2xl shadow-2xl z-50 space-y-3.5">
                 <div className="flex items-center justify-between pb-2 border-b border-subtle">
                   <span className="text-xs font-bold text-primary uppercase tracking-wider">Preferences</span>
                   {data?.isDemoMode && (
@@ -532,11 +532,11 @@ export function Header() {
 
       {/* Demo Mode Notice Strip if keys not set */}
       {data?.isDemoMode && (
-        <div className="bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-amber-500/20 border-t border-b border-amber-500/30 px-4 py-1.5 text-center text-xs text-amber-300 flex items-center justify-center gap-2">
+        <div className="bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-amber-500/20 border-t border-b border-amber-500/30 px-3 sm:px-4 py-1.5 text-center text-[11px] sm:text-xs text-amber-300 flex items-center justify-center gap-1.5 sm:gap-2">
           <AlertCircle className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
-          <span>
+          <span className="leading-snug">
             <strong>Simulated Data Active:</strong> Add your OpenWeather &amp; Tomorrow.io keys to{' '}
-            <code className="surface-subcard px-1 py-0.5 rounded text-[11px]">.env.local</code> to enable live feeds.
+            <code className="surface-subcard px-1 py-0.5 rounded text-[10px] sm:text-[11px]">.env.local</code> to enable live feeds.
           </span>
         </div>
       )}

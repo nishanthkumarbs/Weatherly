@@ -11,14 +11,14 @@ export function PollenWidget() {
   const pollen = data.pollen;
 
   return (
-    <div className="glass-panel p-6 space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-lime-500/10 text-lime-500 border border-lime-500/20">
+    <div className="glass-panel p-4 sm:p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="p-2 rounded-xl bg-lime-500/10 text-lime-500 border border-lime-500/20 flex-shrink-0">
             <Flower2 className="w-4 h-4" />
           </div>
-          <div>
-            <h3 className="font-bold text-base text-primary flex items-center gap-2">
+          <div className="min-w-0">
+            <h3 className="font-bold text-sm sm:text-base text-primary flex items-center flex-wrap gap-1.5 sm:gap-2">
               <span>Pollen &amp; Allergen Outlook</span>
               <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded surface-pill text-secondary border border-subtle">
                 Tomorrow.io
@@ -29,7 +29,7 @@ export function PollenWidget() {
         </div>
 
         <div
-          className={`px-3 py-1 rounded-full text-xs font-bold border ${
+          className={`px-3 py-1 rounded-full text-xs font-bold border flex-shrink-0 ${
             pollen.overallRisk === 'High' || pollen.overallRisk === 'Very High'
               ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
               : pollen.overallRisk === 'Moderate'

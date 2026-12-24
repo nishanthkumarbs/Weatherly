@@ -16,14 +16,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
               <WeatherBackground />
               <Header />
               <KeyboardShortcuts />
-              <div className="flex-1 pb-16">{children}</div>
+              <div className="flex-1 pb-20 sm:pb-16">{children}</div>
 
               {/* Minimal Footer */}
-              <footer className="w-full border-t border-subtle py-6 text-center text-xs text-muted backdrop-blur-md surface-header">
-                <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+              <footer className="w-full border-t border-subtle py-5 sm:py-6 text-center text-[11px] sm:text-xs text-muted backdrop-blur-md surface-header">
+                <div className="max-w-7xl mx-auto px-3 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-2">
+                  <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
                     <span className="font-bold text-primary">Weatherly</span>
-                    <span>•</span>
+                    <span aria-hidden="true">•</span>
                     <span>Powered by OpenWeatherMap, Tomorrow.io &amp; Open-Meteo</span>
                   </div>
                   <div className="text-muted">

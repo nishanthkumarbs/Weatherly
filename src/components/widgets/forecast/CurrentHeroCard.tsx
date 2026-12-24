@@ -60,17 +60,17 @@ export function CurrentHeroCard() {
   };
 
   return (
-    <div className="glass-panel p-6 sm:p-8 relative overflow-hidden group">
+    <div className="glass-panel p-4 sm:p-6 lg:p-8 relative overflow-hidden group">
       {/* Background radial accent */}
       <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none group-hover:bg-cyan-500/15 transition-all duration-700" />
 
-      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
         {/* Left: Location, Time & Big Temp */}
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4 min-w-0">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-cyan-400 font-semibold text-sm">
-              <MapPin className="w-4 h-4" />
-              <span>{data.location.name}</span>
+            <div className="flex items-center flex-wrap gap-1.5 sm:gap-2 text-cyan-400 font-semibold text-sm">
+              <MapPin className="w-4 h-4 flex-shrink-0" />
+              <span className="break-words">{data.location.name}</span>
               {data.location.country && (
                 <span className="text-muted font-normal">({data.location.country})</span>
               )}
@@ -79,7 +79,7 @@ export function CurrentHeroCard() {
                 onClick={toggleSaveCurrentLocation}
                 title={isCurrentLocationSaved ? 'Remove from watchlist' : 'Pin city to watchlist'}
                 aria-label={isCurrentLocationSaved ? 'Remove from watchlist' : 'Pin city to watchlist'}
-                className={`ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-all ${
+                className={`ml-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-all ${
                   isCurrentLocationSaved
                     ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
                     : 'surface-pill text-muted border-subtle hover:text-cyan-400'
@@ -94,13 +94,13 @@ export function CurrentHeroCard() {
             </p>
           </div>
 
-          <div className="flex items-baseline gap-4">
-            <h1 className="text-6xl sm:text-7xl lg:text-8xl font-black tracking-tighter text-primary drop-shadow-sm">
+          <div className="flex items-baseline flex-wrap gap-3 sm:gap-4">
+            <h1 className="text-5xl sm:text-7xl lg:text-8xl font-black tracking-tighter text-primary drop-shadow-sm">
               {formatTemperature(current.temp, tempUnit)}
             </h1>
 
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-semibold text-secondary">
+              <div className="flex items-center gap-1.5 sm:gap-2 text-xs font-semibold text-secondary">
                 <span className="flex items-center text-rose-400">
                   <ArrowUp className="w-3.5 h-3.5" />
                   {formatTemperature(current.temp_max, tempUnit)}
@@ -142,20 +142,20 @@ export function CurrentHeroCard() {
         </div>
 
         {/* Right: Weather Hero Icon & Key Quick Metrics */}
-        <div className="flex flex-col sm:flex-row items-center md:items-end gap-6">
-          <div className="flex flex-col items-center justify-center p-4 rounded-2xl surface-pill border border-subtle backdrop-blur-sm shadow-inner">
+        <div className="flex flex-col sm:flex-row items-center md:items-end gap-4 sm:gap-6">
+          <div className="flex flex-row sm:flex-col items-center justify-center gap-3 sm:gap-0 px-4 py-3 sm:p-4 w-full sm:w-auto rounded-2xl surface-pill border border-subtle backdrop-blur-sm shadow-inner">
             <WeatherIcon
               code={current.icon}
               condition={current.condition}
               isDay={isDay}
-              className="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-2xl"
+              className="w-14 h-14 sm:w-24 sm:h-24 drop-shadow-2xl"
             />
-            <span className="text-sm font-bold text-primary mt-1 capitalize">{current.condition}</span>
+            <span className="text-sm font-bold text-primary sm:mt-1 capitalize">{current.condition}</span>
           </div>
 
           {/* Quick Metrics Capsule */}
-          <div className="grid grid-cols-2 gap-3 w-full sm:w-auto">
-            <div className="p-3 rounded-xl surface-pill border border-subtle space-y-0.5">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 w-full sm:w-auto">
+            <div className="p-2.5 sm:p-3 rounded-xl surface-pill border border-subtle space-y-0.5 min-w-0">
               <div className="flex items-center gap-1.5 text-muted text-xs font-medium">
                 <Droplets className="w-3.5 h-3.5 text-cyan-400" />
                 <span>Humidity</span>
@@ -163,12 +163,12 @@ export function CurrentHeroCard() {
               <p className="text-sm font-bold text-primary">{current.humidity}%</p>
             </div>
 
-            <div className="p-3 rounded-xl surface-pill border border-subtle space-y-0.5">
+            <div className="p-2.5 sm:p-3 rounded-xl surface-pill border border-subtle space-y-0.5 min-w-0">
               <div className="flex items-center gap-1.5 text-muted text-xs font-medium">
                 <Wind className="w-3.5 h-3.5 text-teal-400" />
                 <span>Wind</span>
               </div>
-              <p className="text-sm font-bold text-primary flex items-center gap-1">
+              <p className="text-sm font-bold text-primary flex items-center flex-wrap gap-1">
                 <span>{formatSpeed(current.wind_speed, speedUnit)}</span>
                 <span className="text-[11px] text-teal-300 font-mono">
                   {getWindCompass(current.wind_deg)}
@@ -176,7 +176,7 @@ export function CurrentHeroCard() {
               </p>
             </div>
 
-            <div className="p-3 rounded-xl surface-pill border border-subtle space-y-0.5">
+            <div className="p-2.5 sm:p-3 rounded-xl surface-pill border border-subtle space-y-0.5 min-w-0">
               <div className="flex items-center gap-1.5 text-muted text-xs font-medium">
                 <Gauge className="w-3.5 h-3.5 text-purple-400" />
                 <span>Pressure</span>
@@ -184,7 +184,7 @@ export function CurrentHeroCard() {
               <p className="text-sm font-bold text-primary">{formatPressure(current.pressure, pressureUnit)}</p>
             </div>
 
-            <div className="p-3 rounded-xl surface-pill border border-subtle space-y-0.5">
+            <div className="p-2.5 sm:p-3 rounded-xl surface-pill border border-subtle space-y-0.5 min-w-0">
               <div className="flex items-center gap-1.5 text-muted text-xs font-medium">
                 <Compass className="w-3.5 h-3.5 text-amber-400" />
                 <span>UV Index</span>

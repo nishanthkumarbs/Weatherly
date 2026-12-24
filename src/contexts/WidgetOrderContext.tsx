@@ -2,12 +2,17 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { WidgetId, WidgetConfig } from '@/types/weather';
-import { arrayMove } from '@dnd-kit/sortable';
+
+function moveArrayItem<T>(items: T[], fromIndex: number, toIndex: number): T[] {
+  const next = items.slice();
+  const [moved] = next.splice(fromIndex, 1);
+  next.splice(toIndex, 0, moved);
+  return next;
+}
 
 interface WidgetOrderContextType {
   widgets: WidgetConfig[];
   moveWidget: (id: WidgetId, direction: 'up' | 'down') => void;
-  reorderWidgets: (activeId: WidgetId, overId: WidgetId) => void;
   toggleWidget: (id: WidgetId) => void;
   resetOrder: () => void;
   isCustomized: boolean;
@@ -66,17 +71,8 @@ export function WidgetOrderProvider({ children }: { children: React.ReactNode })
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
     if (targetIndex < 0 || targetIndex >= widgets.length) return;
 
-    const updated = arrayMove(widgets, index, targetIndex);
+    const updated = moveArrayItem(widgets, index, targetIndex);
     saveConfig(updated);
-  };
-
-  const reorderWidgets = (activeId: WidgetId, overId: WidgetId) => {
-    const oldIndex = widgets.findIndex((w) => w.id === activeId);
-    const newIndex = widgets.findIndex((w) => w.id === overId);
-    if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-      const updated = arrayMove(widgets, oldIndex, newIndex);
-      saveConfig(updated);
-    }
   };
 
   const toggleWidget = (id: WidgetId) => {
@@ -97,7 +93,6 @@ export function WidgetOrderProvider({ children }: { children: React.ReactNode })
       value={{
         widgets,
         moveWidget,
-        reorderWidgets,
         toggleWidget,
         resetOrder,
         isCustomized,
