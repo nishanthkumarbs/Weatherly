@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { WeatherDataResponse, LocationInfo } from '@/types/weather';
+import { WeatherDataResponse, LocationInfo, SavedLocation } from '@/types/weather';
 
 interface WeatherContextType {
   data: WeatherDataResponse | null;
@@ -20,6 +20,10 @@ interface WeatherContextType {
   setActiveMapModal: (open: boolean) => void;
   isOffline: boolean;
   cachedTime: string | null;
+  savedLocations: SavedLocation[];
+  isCurrentLocationSaved: boolean;
+  toggleSaveCurrentLocation: () => void;
+  removeSavedLocation: (id: string) => void;
 }
 
 const WeatherContext = createContext<WeatherContextType | undefined>(undefined);
@@ -46,6 +50,23 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
 
   // Modal radar map state
   const [activeMapModal, setActiveMapModal] = useState(false);
+
+  // Saved locations watchlist
+  const [savedLocations, setSavedLocations] = useState<SavedLocation[]>([]);
+
+  const syncPushLocation = useCallback(async (lat: number, lon: number, cityName: string) => {
+    if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const sub = await reg?.pushManager?.getSubscription();
+      if (!sub) return;
+      await fetch('/api/push/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subscription: sub, lat, lon, cityName }),
+      });
+    } catch {}
+  }, []);
 
   // Fetch weather data
   const fetchWeather = useCallback(async (lat: number, lon: number, cityName?: string, isRefresh = false) => {
@@ -109,9 +130,19 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Initial load: check localStorage, otherwise default
+  // Initial load: check localStorage for saved locations & last location
   useEffect(() => {
     Promise.resolve().then(() => {
+      try {
+        const savedWatchlist = localStorage.getItem('weatherly_saved_locations');
+        if (savedWatchlist) {
+          const parsedList = JSON.parse(savedWatchlist);
+          if (Array.isArray(parsedList)) {
+            setSavedLocations(parsedList);
+          }
+        }
+      } catch {}
+
       try {
         const saved = localStorage.getItem('weatherly_last_location');
         if (saved) {
@@ -128,11 +159,46 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
     });
   }, [fetchWeather]);
 
+  const makeLocId = (lat: number, lon: number) => `${lat.toFixed(2)}_${lon.toFixed(2)}`;
+
+  const currentLocId = makeLocId(currentLocation.lat, currentLocation.lon);
+  const isCurrentLocationSaved = savedLocations.some((l) => l.id === currentLocId);
+
+  const persistSavedLocations = (next: SavedLocation[]) => {
+    setSavedLocations(next);
+    try {
+      localStorage.setItem('weatherly_saved_locations', JSON.stringify(next));
+    } catch {}
+  };
+
+  const toggleSaveCurrentLocation = () => {
+    if (isCurrentLocationSaved) {
+      persistSavedLocations(savedLocations.filter((l) => l.id !== currentLocId));
+      return;
+    }
+    const newLoc: SavedLocation = {
+      id: currentLocId,
+      name: data?.location.name || currentLocation.name,
+      country: data?.location.country || undefined,
+      lat: currentLocation.lat,
+      lon: currentLocation.lon,
+      addedAt: new Date().toISOString(),
+    };
+    const next = [newLoc, ...savedLocations].slice(0, 10);
+    persistSavedLocations(next);
+    syncPushLocation(newLoc.lat, newLoc.lon, newLoc.name);
+  };
+
+  const removeSavedLocation = (id: string) => {
+    persistSavedLocations(savedLocations.filter((l) => l.id !== id));
+  };
+
   // Handle location update
   const setLocation = (lat: number, lon: number, name?: string) => {
     const locName = name || `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
     setCurrentLocation({ lat, lon, name: locName });
     fetchWeather(lat, lon, locName);
+    syncPushLocation(lat, lon, locName);
     setSearchQuery('');
     setSearchResults([]);
   };
@@ -219,6 +285,10 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
         setActiveMapModal,
         isOffline,
         cachedTime,
+        savedLocations,
+        isCurrentLocationSaved,
+        toggleSaveCurrentLocation,
+        removeSavedLocation,
       }}
     >
       {children}

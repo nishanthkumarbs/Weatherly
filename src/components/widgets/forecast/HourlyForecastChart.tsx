@@ -2,13 +2,20 @@
 
 import React, { useState, useEffect } from 'react';
 import { useWeather, useUnits } from '@/contexts';
-import { formatTemperature, formatTempNumber, formatSpeed, formatHour } from '@/utils';
+import {
+  formatTemperature,
+  formatTempNumber,
+  formatTempDeltaNumber,
+  getTempUnitSymbol,
+  formatSpeed,
+  formatHour,
+} from '@/utils';
 import { WeatherIcon } from '@/components/ui/WeatherIcon';
 import {
   ResponsiveContainer,
   AreaChart,
   Area,
-  LineChart,
+  ComposedChart,
   Line,
   XAxis,
   YAxis,
@@ -18,19 +25,22 @@ import {
 } from 'recharts';
 import { Clock, TrendingUp, LayoutGrid, GitCompare, ShieldCheck } from 'lucide-react';
 
+interface EnsemblePoint {
+  time: string;
+  isoTime: string;
+  ecmwf: number;
+  gfs: number;
+  icon: number;
+  min: number;
+  max: number;
+  spread: number;
+  avg: number;
+  confidence: string;
+}
+
 interface MultiModelData {
-  hours: Array<{
-    time: string;
-    isoTime: string;
-    ecmwf: number;
-    gfs: number;
-    icon: number;
-    min: number;
-    max: number;
-    spread: number;
-    avg: number;
-    confidence: string;
-  }>;
+  hours: EnsemblePoint[];
+  days: EnsemblePoint[];
   models: string[];
   overallConfidence: string;
   avgSpread: number;
@@ -40,6 +50,7 @@ export function HourlyForecastChart() {
   const { data } = useWeather();
   const { tempUnit, speedUnit } = useUnits();
   const [viewMode, setViewMode] = useState<'chart' | 'models' | 'cards'>('chart');
+  const [modelHorizon, setModelHorizon] = useState<'hourly' | 'weekly'>('hourly');
   const [multiModelData, setMultiModelData] = useState<MultiModelData | null>(null);
 
   const lat = data?.location.lat;
@@ -71,18 +82,29 @@ export function HourlyForecastChart() {
     dt: h.dt,
   }));
 
-  // Prepare multi-model chart data with unit conversion
-  const modelChartData =
-    multiModelData?.hours.map((h) => ({
-      time: h.time,
-      ecmwf: formatTempNumber(h.ecmwf, tempUnit),
-      gfs: formatTempNumber(h.gfs, tempUnit),
-      icon: formatTempNumber(h.icon, tempUnit),
-      min: formatTempNumber(h.min, tempUnit),
-      max: formatTempNumber(h.max, tempUnit),
-      spread: formatTempNumber(h.spread, tempUnit),
-      confidence: h.confidence,
-    })) || [];
+  const rawEnsemblePoints =
+    modelHorizon === 'weekly' && multiModelData?.days?.length
+      ? multiModelData.days
+      : multiModelData?.hours || [];
+
+  const modelChartData = rawEnsemblePoints.map((pt) => {
+    const minVal = formatTempNumber(pt.min, tempUnit);
+    const maxVal = formatTempNumber(pt.max, tempUnit);
+    return {
+      time: pt.time,
+      ecmwf: formatTempNumber(pt.ecmwf, tempUnit),
+      gfs: formatTempNumber(pt.gfs, tempUnit),
+      icon: formatTempNumber(pt.icon, tempUnit),
+      min: minVal,
+      max: maxVal,
+      range: [minVal, maxVal] as [number, number],
+      spread: formatTempDeltaNumber(pt.spread, tempUnit),
+      confidence: pt.confidence,
+    };
+  });
+
+  const unitSymbol = getTempUnitSymbol(tempUnit);
+  const avgSpreadConverted = formatTempDeltaNumber(multiModelData?.avgSpread ?? 1.2, tempUnit);
 
   const temps = chartData.map((d) => d.temp);
   const minTemp = Math.floor(Math.min(...temps) - 2);
@@ -96,8 +118,10 @@ export function HourlyForecastChart() {
             <Clock className="w-4 h-4" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="font-bold text-base text-primary">48-Hour Outlook</h3>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="font-bold text-base text-primary">
+                {viewMode === 'models' && modelHorizon === 'weekly' ? '7-Day Model Ensemble' : '48-Hour Outlook'}
+              </h3>
               {viewMode === 'models' && multiModelData && (
                 <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3 text-cyan-400" />
@@ -107,7 +131,7 @@ export function HourlyForecastChart() {
             </div>
             <p className="text-xs text-muted">
               {viewMode === 'models'
-                ? 'Multi-model spread & confidence (ECMWF, GFS, ICON)'
+                ? 'Shaded min–max spread envelope across ECMWF, GFS & ICON'
                 : 'High-resolution temperature & precipitation trend curve'}
             </p>
           </div>
@@ -169,7 +193,7 @@ export function HourlyForecastChart() {
                   <stop offset="95%" stopColor="#38bdf8" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" vertical={false} />
               <XAxis dataKey="time" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} interval={3} />
               <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} domain={[minTemp, maxTemp]} />
               <Tooltip
@@ -209,38 +233,84 @@ export function HourlyForecastChart() {
         </div>
       )}
 
-      {/* Multi-Model Comparison View */}
+      {/* Multi-Model Comparison View with Shaded Confidence Band */}
       {viewMode === 'models' && (
         <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] text-muted">
+              Shaded band shows min–max ensemble spread across models
+            </span>
+            <div className="flex items-center surface-subcard p-0.5 rounded-lg border border-subtle text-[11px]">
+              <button
+                type="button"
+                onClick={() => setModelHorizon('hourly')}
+                className={`px-2.5 py-1 rounded-md font-semibold transition-all ${
+                  modelHorizon === 'hourly' ? 'bg-cyan-500 text-white shadow-sm' : 'text-muted hover:text-primary'
+                }`}
+              >
+                48h Hourly
+              </button>
+              <button
+                type="button"
+                onClick={() => setModelHorizon('weekly')}
+                className={`px-2.5 py-1 rounded-md font-semibold transition-all ${
+                  modelHorizon === 'weekly' ? 'bg-cyan-500 text-white shadow-sm' : 'text-muted hover:text-primary'
+                }`}
+              >
+                7-Day Daily High
+              </button>
+            </div>
+          </div>
+
           <div className="h-64 w-full pt-1">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={modelChartData} margin={{ top: 15, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                <XAxis dataKey="time" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} interval={3} />
+              <ComposedChart data={modelChartData} margin={{ top: 15, right: 10, left: -20, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="spreadBandGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.28} />
+                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0.12} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" vertical={false} />
+                <XAxis
+                  dataKey="time"
+                  stroke="#64748b"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                  interval={modelHorizon === 'weekly' ? 0 : 3}
+                />
                 <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} domain={['auto', 'auto']} />
                 <Tooltip
                   content={({ active, payload }) => {
                     if (!active || !payload || !payload.length) return null;
                     const d = payload[0].payload;
                     return (
-                      <div className="surface-popover backdrop-blur-md border border-subtle p-3 rounded-xl shadow-2xl text-xs space-y-1.5 min-w-[200px]">
-                        <p className="font-bold text-cyan-400">{d.time}</p>
+                      <div className="surface-popover backdrop-blur-md border border-subtle p-3 rounded-xl shadow-2xl text-xs space-y-1.5 min-w-[220px]">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-bold text-cyan-400">{d.time}</p>
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">
+                            {d.confidence} confidence
+                          </span>
+                        </div>
                         <div className="space-y-1 pt-1">
                           <div className="flex items-center justify-between">
                             <span className="text-sky-400">ECMWF (European):</span>
-                            <strong className="text-primary">{d.ecmwf}°</strong>
+                            <strong className="text-primary">{d.ecmwf}{unitSymbol}</strong>
                           </div>
                           <div className="flex items-center justify-between">
                             <span className="text-amber-400">GFS (US / NOAA):</span>
-                            <strong className="text-primary">{d.gfs}°</strong>
+                            <strong className="text-primary">{d.gfs}{unitSymbol}</strong>
                           </div>
                           <div className="flex items-center justify-between">
                             <span className="text-purple-400">ICON (German DWD):</span>
-                            <strong className="text-primary">{d.icon}°</strong>
+                            <strong className="text-primary">{d.icon}{unitSymbol}</strong>
                           </div>
                           <div className="border-t border-subtle pt-1 flex items-center justify-between text-muted">
-                            <span>Model Spread:</span>
-                            <strong className="text-secondary">±{d.spread}°</strong>
+                            <span>Range (Spread):</span>
+                            <strong className="text-secondary">
+                              {d.min}–{d.max}{unitSymbol} (±{d.spread}{unitSymbol})
+                            </strong>
                           </div>
                         </div>
                       </div>
@@ -252,13 +322,22 @@ export function HourlyForecastChart() {
                   iconType="circle"
                   iconSize={8}
                 />
+                <Area
+                  type="monotone"
+                  dataKey="range"
+                  name="Confidence Band (Min–Max)"
+                  stroke="none"
+                  fill="url(#spreadBandGradient)"
+                  fillOpacity={1}
+                  isAnimationActive={false}
+                />
                 <Line
                   type="monotone"
                   dataKey="ecmwf"
                   name="ECMWF (European)"
                   stroke="#38bdf8"
                   strokeWidth={2}
-                  dot={false}
+                  dot={modelHorizon === 'weekly'}
                 />
                 <Line
                   type="monotone"
@@ -266,7 +345,7 @@ export function HourlyForecastChart() {
                   name="GFS (NOAA / US)"
                   stroke="#f59e0b"
                   strokeWidth={2}
-                  dot={false}
+                  dot={modelHorizon === 'weekly'}
                 />
                 <Line
                   type="monotone"
@@ -274,17 +353,19 @@ export function HourlyForecastChart() {
                   name="ICON (German)"
                   stroke="#c084fc"
                   strokeWidth={2}
-                  dot={false}
+                  dot={modelHorizon === 'weekly'}
                 />
-              </LineChart>
+              </ComposedChart>
             </ResponsiveContainer>
           </div>
 
           <div className="p-3 rounded-xl surface-subcard border border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-muted">
             <span>
-              <strong className="text-primary">Confidence Analysis:</strong> Agreement between Europe&apos;s ECMWF, US NOAA GFS, and German ICON models.
+              <strong className="text-primary">Confidence Analysis:</strong> Shaded envelope highlights agreement between ECMWF, GFS, and ICON models.
             </span>
-            <span className="font-mono text-cyan-400">Avg spread: ±{multiModelData?.avgSpread ?? 1.2}°C</span>
+            <span className="font-mono text-cyan-400">
+              Avg spread: ±{avgSpreadConverted}{unitSymbol}
+            </span>
           </div>
         </div>
       )}

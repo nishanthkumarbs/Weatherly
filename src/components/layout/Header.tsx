@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { useWeather, useUnits, useTheme } from '@/contexts';
+import { usePwaInstall } from '@/hooks';
 import {
   Search,
   MapPin,
@@ -13,6 +14,9 @@ import {
   Settings2,
   AlertCircle,
   X,
+  Download,
+  Wifi,
+  WifiOff,
 } from 'lucide-react';
 
 export function Header() {
@@ -27,7 +31,11 @@ export function Header() {
     setLocation,
     detectUserLocation,
     setActiveMapModal,
+    isOffline,
+    cachedTime,
   } = useWeather();
+
+  const { canInstall, promptInstall } = usePwaInstall();
 
   const {
     tempUnit,
@@ -256,6 +264,43 @@ export function Header() {
 
         {/* Right Action Tools */}
         <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Online / Offline Sync Status Pill */}
+          {data && (
+            <div
+              title={
+                isOffline
+                  ? `Offline mode — cached at ${cachedTime || 'recently'}`
+                  : `Synced at ${new Date(data.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+              }
+              className={`hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold border ${
+                isOffline
+                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                  : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
+              }`}
+            >
+              {isOffline ? <WifiOff className="w-3 h-3" /> : <Wifi className="w-3 h-3" />}
+              <span>
+                {isOffline
+                  ? `Cached ${cachedTime || ''}`
+                  : `Synced ${new Date(data.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+              </span>
+            </div>
+          )}
+
+          {/* PWA Install App Button */}
+          {canInstall && (
+            <button
+              type="button"
+              id="pwa-install-btn"
+              onClick={() => void promptInstall()}
+              title="Install Weatherly app"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-500/35 hover:bg-indigo-500/30 transition-all shadow-sm"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">Install App</span>
+            </button>
+          )}
+
           {/* Radar Map Launcher */}
           <button
             type="button"

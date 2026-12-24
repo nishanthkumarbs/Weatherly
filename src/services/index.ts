@@ -14,6 +14,7 @@ export {
   VAPID_PRIVATE_KEY,
   VAPID_SUBJECT,
   pushSubscriptions,
+  getPushStorageMode,
   getSubscriptions,
   addSubscription,
   removeSubscription,
