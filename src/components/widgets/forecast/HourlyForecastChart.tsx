@@ -138,10 +138,11 @@ export function HourlyForecastChart() {
         </div>
 
         {/* View Toggle */}
-        <div className="flex items-center surface-subcard p-1 rounded-xl border border-subtle self-start sm:self-auto gap-1">
+        <div className="flex items-center surface-subcard p-1 rounded-xl border border-subtle self-start sm:self-auto gap-1" role="group" aria-label="Hourly forecast view mode">
           <button
             type="button"
             onClick={() => setViewMode('chart')}
+            aria-pressed={viewMode === 'chart'}
             className={`flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
               viewMode === 'chart'
                 ? 'bg-blue-500 text-white shadow-md'
@@ -155,6 +156,7 @@ export function HourlyForecastChart() {
           <button
             type="button"
             onClick={() => setViewMode('models')}
+            aria-pressed={viewMode === 'models'}
             className={`flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
               viewMode === 'models'
                 ? 'bg-cyan-500 text-white shadow-md'
@@ -168,6 +170,7 @@ export function HourlyForecastChart() {
           <button
             type="button"
             onClick={() => setViewMode('cards')}
+            aria-pressed={viewMode === 'cards'}
             className={`flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
               viewMode === 'cards'
                 ? 'bg-blue-500 text-white shadow-md'
