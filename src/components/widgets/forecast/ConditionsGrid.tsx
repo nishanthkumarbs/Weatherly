@@ -29,15 +29,15 @@ export function ConditionsGrid() {
   const rotationDeg = c.wind_deg;
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-4">
       {/* 1. Humidity & Dew Point */}
-      <div className="glass-panel p-4 space-y-2 relative overflow-hidden">
+      <div className="glass-panel p-3.5 sm:p-4 space-y-2 relative overflow-hidden">
         <div className="flex items-center justify-between text-muted text-xs font-semibold">
           <span>Humidity</span>
           <Droplets className="w-4 h-4 text-cyan-400" />
         </div>
         <div>
-          <div className="text-2xl font-black text-primary">{c.humidity}%</div>
+          <div className="text-xl sm:text-2xl font-black text-primary">{c.humidity}%</div>
           <p className="text-[11px] text-muted mt-1">
             Dew point {formatTemperature(c.dew_point, tempUnit)}
           </p>
@@ -51,13 +51,13 @@ export function ConditionsGrid() {
       </div>
 
       {/* 2. Wind & Direction */}
-      <div className="glass-panel p-4 space-y-2 relative overflow-hidden">
+      <div className="glass-panel p-3.5 sm:p-4 space-y-2 relative overflow-hidden">
         <div className="flex items-center justify-between text-muted text-xs font-semibold">
           <span>Wind</span>
           <Wind className="w-4 h-4 text-teal-400" />
         </div>
         <div>
-          <div className="text-2xl font-black text-primary">
+          <div className="text-xl sm:text-2xl font-black text-primary">
             {formatSpeed(c.wind_speed, speedUnit)}
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-secondary mt-1">
@@ -78,13 +78,13 @@ export function ConditionsGrid() {
       </div>
 
       {/* 3. UV Index */}
-      <div className="glass-panel p-4 space-y-2 relative overflow-hidden">
+      <div className="glass-panel p-3.5 sm:p-4 space-y-2 relative overflow-hidden">
         <div className="flex items-center justify-between text-muted text-xs font-semibold">
           <span>UV Index</span>
           <Sun className="w-4 h-4 text-amber-400" />
         </div>
         <div>
-          <div className="text-2xl font-black text-primary flex items-baseline gap-1.5">
+          <div className="text-xl sm:text-2xl font-black text-primary flex items-baseline flex-wrap gap-1.5">
             <span>{c.uvi}</span>
             <span
               className="text-xs font-bold px-1.5 py-0.5 rounded-full"
@@ -109,13 +109,13 @@ export function ConditionsGrid() {
       </div>
 
       {/* 4. Pressure */}
-      <div className="glass-panel p-4 space-y-2 relative overflow-hidden">
+      <div className="glass-panel p-3.5 sm:p-4 space-y-2 relative overflow-hidden">
         <div className="flex items-center justify-between text-muted text-xs font-semibold">
           <span>Pressure</span>
           <Gauge className="w-4 h-4 text-purple-400" />
         </div>
         <div>
-          <div className="text-2xl font-black text-primary">
+          <div className="text-xl sm:text-2xl font-black text-primary">
             {formatPressure(c.pressure, pressureUnit)}
           </div>
           <p className="text-[11px] text-muted mt-1">
@@ -128,13 +128,13 @@ export function ConditionsGrid() {
       </div>
 
       {/* 5. Visibility */}
-      <div className="glass-panel p-4 space-y-2 relative overflow-hidden">
+      <div className="glass-panel p-3.5 sm:p-4 space-y-2 relative overflow-hidden">
         <div className="flex items-center justify-between text-muted text-xs font-semibold">
           <span>Visibility</span>
           <Eye className="w-4 h-4 text-blue-400" />
         </div>
         <div>
-          <div className="text-2xl font-black text-primary">
+          <div className="text-xl sm:text-2xl font-black text-primary">
             {(c.visibility / 1000).toFixed(1)} km
           </div>
           <p className="text-[11px] text-muted mt-1">
@@ -147,13 +147,13 @@ export function ConditionsGrid() {
       </div>
 
       {/* 6. Cloud Cover */}
-      <div className="glass-panel p-4 space-y-2 relative overflow-hidden">
+      <div className="glass-panel p-3.5 sm:p-4 space-y-2 relative overflow-hidden">
         <div className="flex items-center justify-between text-muted text-xs font-semibold">
           <span>Cloud Cover</span>
           <Cloud className="w-4 h-4 text-sky-400" />
         </div>
         <div>
-          <div className="text-2xl font-black text-primary">{c.clouds}%</div>
+          <div className="text-xl sm:text-2xl font-black text-primary">{c.clouds}%</div>
           <p className="text-[11px] text-muted mt-1 capitalize">
             {c.condition}
           </p>

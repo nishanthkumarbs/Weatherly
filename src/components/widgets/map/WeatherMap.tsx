@@ -225,14 +225,14 @@ export default function WeatherMap({ height = '460px' }: { height?: string }) {
   const isLatestFrame = activeFrameIndex === radarFrames.length - 1;
 
   return (
-    <div className="glass-panel p-6 space-y-4 relative">
+    <div className="glass-panel p-4 sm:p-6 space-y-3.5 sm:space-y-4 relative">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex-shrink-0">
             <CloudRain className="w-4 h-4" />
           </div>
-          <div>
-            <h3 className="font-bold text-base text-primary flex items-center gap-2">
+          <div className="min-w-0">
+            <h3 className="font-bold text-sm sm:text-base text-primary flex items-center flex-wrap gap-1.5 sm:gap-2">
               <span>Interactive Meteorological Radar &amp; Satellite</span>
               <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
                 RainViewer Live
@@ -243,8 +243,8 @@ export default function WeatherMap({ height = '460px' }: { height?: string }) {
         </div>
 
         {/* Controls Toolbar */}
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex surface-subcard p-1 rounded-xl border border-subtle gap-1">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <div className="flex surface-subcard p-1 rounded-xl border border-subtle gap-0.5 sm:gap-1">
             {LAYER_OPTIONS.map((layer) => (
               <button
                 key={layer.id}
@@ -252,7 +252,7 @@ export default function WeatherMap({ height = '460px' }: { height?: string }) {
                 onClick={() => setActiveLayer(layer.id)}
                 aria-pressed={activeLayer === layer.id}
                 aria-label={`Show ${layer.label} radar layer`}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+                className={`flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
                   activeLayer === layer.id
                     ? 'bg-cyan-500 text-white shadow'
                     : 'text-muted hover:text-primary'
@@ -287,11 +287,14 @@ export default function WeatherMap({ height = '460px' }: { height?: string }) {
       </div>
 
       {/* Interactive Map Canvas */}
-      <div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl" style={{ height }}>
+      <div
+        className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl h-[300px] sm:h-[var(--map-height)]"
+        style={{ '--map-height': height } as React.CSSProperties}
+      >
         <div ref={mapContainerRef} className="w-full h-full" />
 
         {/* Floating Opacity & Legend Capsule */}
-        <div className="absolute top-3 right-3 z-[400] bg-slate-900/90 backdrop-blur-md border border-white/15 p-2 rounded-xl shadow-xl flex items-center gap-2.5 text-xs text-slate-300">
+        <div className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-[400] bg-slate-900/90 backdrop-blur-md border border-white/15 p-1.5 sm:p-2 rounded-xl shadow-xl flex items-center gap-2 sm:gap-2.5 text-xs text-slate-300">
           <Sliders className="w-3.5 h-3.5 text-cyan-400" />
           <span className="text-[11px] font-medium hidden sm:inline">Opacity:</span>
           <input
@@ -302,13 +305,13 @@ export default function WeatherMap({ height = '460px' }: { height?: string }) {
             value={opacity}
             aria-label="Radar overlay opacity"
             onChange={(e) => setOpacity(parseFloat(e.target.value))}
-            className="w-16 accent-cyan-400 h-1 bg-slate-700 rounded-lg cursor-pointer"
+            className="w-14 sm:w-16 accent-cyan-400 h-1 bg-slate-700 rounded-lg cursor-pointer"
           />
         </div>
 
         {/* Timeline Scrubber Bar (Past 2 Hours) */}
         {activeLayer === 'radar_rainviewer' && radarFrames.length > 0 && (
-          <div className="absolute bottom-3 left-3 right-3 z-[400] bg-slate-950/90 backdrop-blur-xl border border-white/20 p-3 rounded-2xl shadow-2xl flex flex-col gap-2">
+          <div className="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-3 sm:left-3 sm:right-3 z-[400] bg-slate-950/90 backdrop-blur-xl border border-white/20 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl shadow-2xl flex flex-col gap-1.5 sm:gap-2">
             <div className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
                 <button

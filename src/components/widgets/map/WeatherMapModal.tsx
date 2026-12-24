@@ -30,16 +30,16 @@ export function WeatherMapModal() {
       aria-modal="true"
       aria-labelledby="radar-modal-title"
     >
-      <div className="relative w-full max-w-6xl surface-popover border border-subtle rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+      <div className="relative w-full max-w-6xl surface-popover border border-subtle rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-subtle flex items-center justify-between surface-header">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
+        <div className="px-4 py-3 sm:px-6 sm:py-4 border-b border-subtle flex items-center justify-between gap-2 surface-header">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 rounded-xl bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 flex-shrink-0">
               <Layers className="w-4 h-4" />
             </div>
-            <div>
-              <h3 id="radar-modal-title" className="font-bold text-base text-primary">Full-Screen Meteorological Radar</h3>
-              <p className="text-xs text-muted">Live multi-spectral weather tracking</p>
+            <div className="min-w-0">
+              <h3 id="radar-modal-title" className="font-bold text-sm sm:text-base text-primary truncate">Full-Screen Meteorological Radar</h3>
+              <p className="text-[11px] sm:text-xs text-muted truncate">Live multi-spectral weather tracking</p>
             </div>
           </div>
 
@@ -47,15 +47,15 @@ export function WeatherMapModal() {
             type="button"
             onClick={() => setActiveMapModal(false)}
             aria-label="Close fullscreen radar map"
-            className="p-2 rounded-xl surface-pill text-secondary hover:text-primary transition-colors"
+            className="p-2 rounded-xl surface-pill text-secondary hover:text-primary transition-colors flex-shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="p-4 flex-1 overflow-auto">
-          <DynamicWeatherMap height="72vh" />
+        <div className="p-2.5 sm:p-4 flex-1 overflow-auto">
+          <DynamicWeatherMap height="68vh" />
         </div>
       </div>
     </div>

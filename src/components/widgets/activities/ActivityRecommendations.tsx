@@ -39,14 +39,14 @@ export function ActivityRecommendations() {
   };
 
   return (
-    <div className="glass-panel p-6 space-y-4">
+    <div className="glass-panel p-4 sm:p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="p-2 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 flex-shrink-0">
             <Sparkles className="w-4 h-4" />
           </div>
-          <div>
-            <h3 className="font-bold text-base text-primary">Outdoor Activity &amp; Gear Advisor</h3>
+          <div className="min-w-0">
+            <h3 className="font-bold text-sm sm:text-base text-primary">Outdoor Activity &amp; Gear Advisor</h3>
             <p className="text-xs text-muted">Condition-based smart recommendations</p>
           </div>
         </div>
@@ -93,7 +93,7 @@ export function ActivityRecommendations() {
         {activities.map((act) => (
           <div
             key={act.id}
-            className="p-4 rounded-2xl surface-subcard border border-subtle space-y-3 hover:border-cyan-500/30 transition-colors"
+            className="p-3.5 sm:p-4 rounded-2xl surface-subcard border border-subtle space-y-3 hover:border-cyan-500/30 transition-colors"
           >
             <div className="flex items-center justify-between">
               <div className="p-2 rounded-xl surface-pill">{getIcon(act.iconName)}</div>

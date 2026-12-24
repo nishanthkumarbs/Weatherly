@@ -12,20 +12,20 @@ export function AirQualityWidget() {
   const gaugePercent = Math.min(100, Math.max(5, (aqi.aqi / 300) * 100));
 
   return (
-    <div className="glass-panel p-6 space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+    <div className="glass-panel p-4 sm:p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex-shrink-0">
             <Activity className="w-4 h-4" />
           </div>
-          <div>
-            <h3 className="font-bold text-base text-primary">Air Quality Index (AQI)</h3>
+          <div className="min-w-0">
+            <h3 className="font-bold text-sm sm:text-base text-primary">Air Quality Index (AQI)</h3>
             <p className="text-xs text-muted">US EPA Standard particulate tracking</p>
           </div>
         </div>
 
         <div
-          className="px-3 py-1 rounded-full text-xs font-bold border"
+          className="px-3 py-1 rounded-full text-xs font-bold border flex-shrink-0"
           style={{
             backgroundColor: `${aqi.color}20`,
             borderColor: `${aqi.color}40`,
@@ -37,10 +37,10 @@ export function AirQualityWidget() {
       </div>
 
       {/* Main Gauge & Value */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl surface-subcard border border-subtle">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3.5 sm:p-4 rounded-2xl surface-subcard border border-subtle">
         <div className="space-y-1">
           <div className="flex items-baseline gap-2">
-            <span className="text-4xl font-black text-primary">{aqi.aqi}</span>
+            <span className="text-3xl sm:text-4xl font-black text-primary">{aqi.aqi}</span>
             <span className="text-xs text-muted uppercase font-bold tracking-wider">US EPA AQI</span>
           </div>
           <p className="text-xs text-secondary leading-relaxed max-w-sm">
@@ -73,7 +73,7 @@ export function AirQualityWidget() {
       </div>
 
       {/* Pollutant Breakdown Grid */}
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-1">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1">
         <div className="p-2.5 rounded-xl surface-pill border border-subtle text-center">
           <span className="text-[10px] text-muted font-medium block">PM2.5</span>
           <strong className="text-xs font-bold text-primary block mt-0.5">{aqi.pm25}</strong>

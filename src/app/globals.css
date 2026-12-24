@@ -43,11 +43,18 @@
   --accent-purple: #7c3aed;
 }
 
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
 body {
+  min-width: 320px;
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
   transition: background 0.5s ease, color 0.3s ease;
 }
 
@@ -141,7 +148,8 @@ body {
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--card-border);
   box-shadow: var(--card-shadow);
-  border-radius: 1.25rem;
+  border-radius: 1rem;
+  min-width: 0;
 }
 
 .glass-panel-interactive {
@@ -150,13 +158,23 @@ body {
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--card-border);
   box-shadow: var(--card-shadow);
-  border-radius: 1.25rem;
+  border-radius: 1rem;
+  min-width: 0;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.glass-panel-interactive:hover {
-  border-color: rgba(56, 189, 248, 0.35);
-  transform: translateY(-2px);
+@media (min-width: 640px) {
+  .glass-panel,
+  .glass-panel-interactive {
+    border-radius: 1.25rem;
+  }
+}
+
+@media (hover: hover) {
+  .glass-panel-interactive:hover {
+    border-color: rgba(56, 189, 248, 0.35);
+    transform: translateY(-2px);
+  }
 }
 
 /* Custom Scrollbar for hourly scroll */
@@ -245,4 +263,15 @@ body {
 
 .ambient-glow {
   animation: pulseGlow 8s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .rain-drop,
+  .ambient-glow {
+    animation: none;
+  }
 }

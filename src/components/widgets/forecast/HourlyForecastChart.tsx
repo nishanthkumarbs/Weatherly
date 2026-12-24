@@ -111,15 +111,15 @@ export function HourlyForecastChart() {
   const maxTemp = Math.ceil(Math.max(...temps) + 2);
 
   return (
-    <div className="glass-panel p-6 space-y-4">
+    <div className="glass-panel p-4 sm:p-6 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="p-2 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 flex-shrink-0">
             <Clock className="w-4 h-4" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="font-bold text-base text-primary">
+              <h3 className="font-bold text-sm sm:text-base text-primary">
                 {viewMode === 'models' && modelHorizon === 'weekly' ? '7-Day Model Ensemble' : '48-Hour Outlook'}
               </h3>
               {viewMode === 'models' && multiModelData && (
@@ -138,18 +138,18 @@ export function HourlyForecastChart() {
         </div>
 
         {/* View Toggle */}
-        <div className="flex items-center surface-subcard p-1 rounded-xl border border-subtle self-start sm:self-auto gap-1" role="group" aria-label="Hourly forecast view mode">
+        <div className="grid grid-cols-3 sm:flex items-center surface-subcard p-1 rounded-xl border border-subtle w-full sm:w-auto gap-1" role="group" aria-label="Hourly forecast view mode">
           <button
             type="button"
             onClick={() => setViewMode('chart')}
             aria-pressed={viewMode === 'chart'}
-            className={`flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
+            className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-1 text-[11px] sm:text-xs font-semibold rounded-lg transition-all ${
               viewMode === 'chart'
                 ? 'bg-blue-500 text-white shadow-md'
                 : 'text-muted hover:text-primary'
             }`}
           >
-            <TrendingUp className="w-3.5 h-3.5" />
+            <TrendingUp className="w-3.5 h-3.5 flex-shrink-0" />
             <span>Trend</span>
           </button>
 
@@ -157,27 +157,27 @@ export function HourlyForecastChart() {
             type="button"
             onClick={() => setViewMode('models')}
             aria-pressed={viewMode === 'models'}
-            className={`flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
+            className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-1 text-[11px] sm:text-xs font-semibold rounded-lg transition-all whitespace-nowrap ${
               viewMode === 'models'
                 ? 'bg-cyan-500 text-white shadow-md'
                 : 'text-muted hover:text-primary'
             }`}
           >
-            <GitCompare className="w-3.5 h-3.5" />
-            <span>Multi-Model</span>
+            <GitCompare className="w-3.5 h-3.5 flex-shrink-0" />
+            <span>Models</span>
           </button>
 
           <button
             type="button"
             onClick={() => setViewMode('cards')}
             aria-pressed={viewMode === 'cards'}
-            className={`flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
+            className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-1 text-[11px] sm:text-xs font-semibold rounded-lg transition-all ${
               viewMode === 'cards'
                 ? 'bg-blue-500 text-white shadow-md'
                 : 'text-muted hover:text-primary'
             }`}
           >
-            <LayoutGrid className="w-3.5 h-3.5" />
+            <LayoutGrid className="w-3.5 h-3.5 flex-shrink-0" />
             <span>Cards</span>
           </button>
         </div>
@@ -236,11 +236,11 @@ export function HourlyForecastChart() {
       {/* Multi-Model Comparison View with Shaded Confidence Band */}
       {viewMode === 'models' && (
         <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span className="text-[11px] text-muted">
               Shaded band shows min–max ensemble spread across models
             </span>
-            <div className="flex items-center surface-subcard p-0.5 rounded-lg border border-subtle text-[11px]">
+            <div className="grid grid-cols-2 sm:flex items-center surface-subcard p-0.5 rounded-lg border border-subtle text-[11px] w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => setModelHorizon('hourly')}
@@ -286,7 +286,7 @@ export function HourlyForecastChart() {
                     if (!active || !payload || !payload.length) return null;
                     const d = payload[0].payload;
                     return (
-                      <div className="surface-popover backdrop-blur-md border border-subtle p-3 rounded-xl shadow-2xl text-xs space-y-1.5 min-w-[220px]">
+                      <div className="surface-popover backdrop-blur-md border border-subtle p-3 rounded-xl shadow-2xl text-xs space-y-1.5 min-w-[180px] sm:min-w-[220px] max-w-[85vw]">
                         <div className="flex items-center justify-between gap-2">
                           <p className="font-bold text-cyan-400">{d.time}</p>
                           <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">
