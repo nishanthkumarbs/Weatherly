@@ -11,6 +11,15 @@ export interface LocationInfo {
   lon: number;
 }
 
+export interface SavedLocation {
+  id: string;
+  name: string;
+  country?: string;
+  lat: number;
+  lon: number;
+  addedAt: string;
+}
+
 export interface CurrentWeather {
   temp: number; // Celsius base
   feels_like: number;
