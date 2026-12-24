@@ -30,6 +30,10 @@ const KV_URL = process.env.KV_REST_API_URL;
 const KV_TOKEN = process.env.KV_REST_API_TOKEN;
 const KV_KEY = 'weatherly:push_subscriptions';
 
+export function getPushStorageMode(): 'vercel-kv' | 'in-memory' {
+  return KV_URL && KV_TOKEN ? 'vercel-kv' : 'in-memory';
+}
+
 // In-memory store fallback for local development or when KV is not configured
 const globalSubscriptions = globalThis as unknown as {
   __weatherly_push_subs?: PushSubscriptionItem[];
@@ -65,13 +69,13 @@ async function writeSubscriptionsStore(items: PushSubscriptionItem[]): Promise<v
   globalSubscriptions.__weatherly_push_subs = items;
   if (KV_URL && KV_TOKEN) {
     try {
-      await fetch(`${KV_URL}/set/${encodeURIComponent(KV_KEY)}`, {
+      await fetch(KV_URL, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${KV_TOKEN}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(JSON.stringify(items)),
+        body: JSON.stringify(['SET', KV_KEY, JSON.stringify(items)]),
       });
     } catch (err) {
       console.warn('KV write failed, kept in-memory:', err);
