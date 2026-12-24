@@ -47,15 +47,6 @@ export function UnitsProvider({ children }: { children: React.ReactNode }) {
     setTempUnitState(u);
     try {
       localStorage.setItem('weatherly_temp_unit', u);
-      if (u === 'fahrenheit') {
-        setSpeedUnitState('mph');
-        setPrecipUnitState('inch');
-        setPressureUnitState('inHg');
-      } else {
-        setSpeedUnitState('kmh');
-        setPrecipUnitState('mm');
-        setPressureUnitState('hPa');
-      }
     } catch {}
   };
 

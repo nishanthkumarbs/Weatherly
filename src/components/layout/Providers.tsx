@@ -17,14 +17,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
               <div className="flex-1 pb-16">{children}</div>
 
               {/* Minimal Footer */}
-              <footer className="w-full border-t border-white/10 py-6 text-center text-xs text-slate-400 backdrop-blur-md bg-black/20">
+              <footer className="w-full border-t border-subtle py-6 text-center text-xs text-muted backdrop-blur-md surface-header">
                 <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-slate-200">Weatherly</span>
+                    <span className="font-bold text-primary">Weatherly</span>
                     <span>•</span>
-                    <span>Powered by OpenWeatherMap One Call 3.0 &amp; Tomorrow.io</span>
+                    <span>Powered by OpenWeatherMap, Tomorrow.io &amp; Open-Meteo</span>
                   </div>
-                  <div className="text-slate-400">
+                  <div className="text-muted">
                     High-precision meteorological forecasting engine
                   </div>
                 </div>

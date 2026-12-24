@@ -46,8 +46,8 @@ export function ActivityRecommendations() {
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-bold text-base text-white">Outdoor Activity &amp; Gear Advisor</h3>
-            <p className="text-xs text-slate-400">Condition-based smart recommendations</p>
+            <h3 className="font-bold text-base text-primary">Outdoor Activity &amp; Gear Advisor</h3>
+            <p className="text-xs text-muted">Condition-based smart recommendations</p>
           </div>
         </div>
       </div>
@@ -57,8 +57,8 @@ export function ActivityRecommendations() {
         <div
           className={`p-3 rounded-xl border flex items-center gap-2.5 text-xs font-medium ${
             needUmbrella
-              ? 'bg-sky-500/15 border-sky-500/30 text-sky-200'
-              : 'bg-white/5 border-white/5 text-slate-400'
+              ? 'bg-sky-500/15 border-sky-500/30 text-sky-300'
+              : 'surface-pill border-subtle text-muted'
           }`}
         >
           <Umbrella className="w-4 h-4 flex-shrink-0 text-sky-400" />
@@ -68,8 +68,8 @@ export function ActivityRecommendations() {
         <div
           className={`p-3 rounded-xl border flex items-center gap-2.5 text-xs font-medium ${
             needSunscreen
-              ? 'bg-amber-500/15 border-amber-500/30 text-amber-200'
-              : 'bg-white/5 border-white/5 text-slate-400'
+              ? 'bg-amber-500/15 border-amber-500/30 text-amber-300'
+              : 'surface-pill border-subtle text-muted'
           }`}
         >
           <SunMedium className="w-4 h-4 flex-shrink-0 text-amber-400" />
@@ -79,8 +79,8 @@ export function ActivityRecommendations() {
         <div
           className={`p-3 rounded-xl border flex items-center gap-2.5 text-xs font-medium ${
             needWarmCoat
-              ? 'bg-blue-500/15 border-blue-500/30 text-blue-200'
-              : 'bg-white/5 border-white/5 text-slate-400'
+              ? 'bg-blue-500/15 border-blue-500/30 text-sky-300'
+              : 'surface-pill border-subtle text-muted'
           }`}
         >
           <CheckCircle className="w-4 h-4 flex-shrink-0 text-teal-400" />
@@ -93,10 +93,10 @@ export function ActivityRecommendations() {
         {activities.map((act) => (
           <div
             key={act.id}
-            className="p-4 rounded-2xl bg-black/30 border border-white/5 space-y-3 hover:border-white/10 transition-colors"
+            className="p-4 rounded-2xl surface-subcard border border-subtle space-y-3 hover:border-cyan-500/30 transition-colors"
           >
             <div className="flex items-center justify-between">
-              <div className="p-2 rounded-xl bg-white/5">{getIcon(act.iconName)}</div>
+              <div className="p-2 rounded-xl surface-pill">{getIcon(act.iconName)}</div>
               <span
                 className="text-xs font-bold px-2 py-0.5 rounded-full"
                 style={{ backgroundColor: `${act.badgeColor}20`, color: act.badgeColor }}
@@ -106,13 +106,13 @@ export function ActivityRecommendations() {
             </div>
 
             <div>
-              <h4 className="font-bold text-sm text-white">{act.name}</h4>
-              <p className="text-xs text-slate-400 mt-1 leading-relaxed line-clamp-2">
+              <h4 className="font-bold text-sm text-primary">{act.name}</h4>
+              <p className="text-xs text-muted mt-1 leading-relaxed line-clamp-2">
                 {act.summary}
               </p>
             </div>
 
-            <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+            <div className="h-1.5 w-full surface-track rounded-full overflow-hidden">
               <div
                 className="h-full rounded-full transition-all duration-500"
                 style={{ width: `${act.score}%`, backgroundColor: act.badgeColor }}

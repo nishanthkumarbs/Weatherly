@@ -232,19 +232,19 @@ export default function WeatherMap({ height = '460px' }: { height?: string }) {
             <CloudRain className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-bold text-base text-white flex items-center gap-2">
+            <h3 className="font-bold text-base text-primary flex items-center gap-2">
               <span>Interactive Meteorological Radar &amp; Satellite</span>
               <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
                 RainViewer Live
               </span>
             </h3>
-            <p className="text-xs text-slate-400">Past 2-hour playback scrubbing + animated radar loops</p>
+            <p className="text-xs text-muted">Past 2-hour playback scrubbing + animated radar loops</p>
           </div>
         </div>
 
         {/* Controls Toolbar */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex bg-black/40 p-1 rounded-xl border border-white/10 gap-1">
+          <div className="flex surface-subcard p-1 rounded-xl border border-subtle gap-1">
             {LAYER_OPTIONS.map((layer) => (
               <button
                 key={layer.id}
@@ -253,7 +253,7 @@ export default function WeatherMap({ height = '460px' }: { height?: string }) {
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
                   activeLayer === layer.id
                     ? 'bg-cyan-500 text-white shadow'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-muted hover:text-primary'
                 }`}
               >
                 {layer.icon}
@@ -266,7 +266,7 @@ export default function WeatherMap({ height = '460px' }: { height?: string }) {
             type="button"
             onClick={recenter}
             title="Recenter on current city"
-            className="p-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-xl surface-pill border border-subtle text-secondary hover:text-primary transition-colors"
           >
             <Compass className="w-4 h-4 text-cyan-400" />
           </button>
@@ -275,7 +275,7 @@ export default function WeatherMap({ height = '460px' }: { height?: string }) {
             type="button"
             onClick={() => setActiveMapModal(true)}
             title="Open Fullscreen Radar"
-            className="p-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-xl surface-pill border border-subtle text-secondary hover:text-primary transition-colors"
           >
             <Maximize2 className="w-4 h-4" />
           </button>

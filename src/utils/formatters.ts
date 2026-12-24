@@ -1,5 +1,9 @@
 import { TemperatureUnit, SpeedUnit, PrecipUnit, PressureUnit } from '@/types/weather';
 
+export function getTempUnitSymbol(unit: TemperatureUnit): string {
+  return unit === 'fahrenheit' ? '°F' : '°C';
+}
+
 export function formatTemperature(celsius: number, unit: TemperatureUnit): string {
   if (unit === 'fahrenheit') {
     const f = (celsius * 9) / 5 + 32;
@@ -15,6 +19,28 @@ export function formatTempNumber(celsius: number, unit: TemperatureUnit): number
   return Math.round(celsius * 10) / 10;
 }
 
+/**
+ * Convert a temperature difference (delta in °C) to the target unit.
+ * Note: Δ°F = Δ°C * 9 / 5 (no +32 offset for differences).
+ */
+export function formatTempDeltaNumber(deltaCelsius: number, unit: TemperatureUnit): number {
+  const val = unit === 'fahrenheit' ? (deltaCelsius * 9) / 5 : deltaCelsius;
+  return Math.round(val * 10) / 10;
+}
+
+export function formatTempDelta(deltaCelsius: number, unit: TemperatureUnit): string {
+  const converted = formatTempDeltaNumber(deltaCelsius, unit);
+  const sign = converted > 0 ? '+' : '';
+  return `${sign}${converted}${getTempUnitSymbol(unit)}`;
+}
+
+export function convertPrecipValue(mm: number, unit: PrecipUnit): number {
+  if (unit === 'inch') {
+    return Math.round((mm / 25.4) * 100) / 100;
+  }
+  return Math.round(mm * 10) / 10;
+}
+
 export function formatSpeed(mps: number, unit: SpeedUnit): string {
   if (unit === 'mph') {
     return `${Math.round(mps * 2.23694)} mph`;
@@ -28,7 +54,7 @@ export function formatSpeed(mps: number, unit: SpeedUnit): string {
 export function formatPrecipitation(mm: number, unit: PrecipUnit): string {
   if (unit === 'inch') {
     const inch = mm / 25.4;
-    return `${inch < 0.1 && inch > 0 ? '<0.1' : inch.toFixed(1)} in`;
+    return `${inch < 0.1 && inch > 0 ? '<0.1' : inch.toFixed(2)} in`;
   }
   return `${mm.toFixed(1)} mm`;
 }

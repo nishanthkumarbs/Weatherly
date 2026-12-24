@@ -3,6 +3,7 @@ import { serverCache } from './cache';
 import { fetchOWMOneCall, reverseGeocode, fetchOWMAirPollution } from './openweather';
 import { fetchTomorrowNowcast } from './tomorrow';
 import { generateMockWeatherData } from './mock-weather';
+import { getTenYearHistoricalNormal } from './historical-normal';
 
 function computeActivityRatings(
   temp: number,
@@ -121,7 +122,7 @@ export async function getWeatherData(
     location = rev || { name: `${roundedLat.toFixed(2)}, ${roundedLon.toFixed(2)}`, country: '', lat: roundedLat, lon: roundedLon };
   }
 
-  // Parallel fetch OpenWeather and Tomorrow.io
+  // Parallel fetch OpenWeather, Tomorrow.io, and real 10-year historical baseline
   const [owmData, tomorrowData, owmAqiData] = await Promise.all([
     fetchOWMOneCall(roundedLat, roundedLon),
     fetchTomorrowNowcast(roundedLat, roundedLon),
@@ -134,6 +135,8 @@ export async function getWeatherData(
     serverCache.set(cacheKey, mockData, 180); // cache mock for 3 min
     return mockData;
   }
+
+  const normalData = await getTenYearHistoricalNormal(roundedLat, roundedLon, owmData.current.temp);
 
   // Construct minutely data (either from Tomorrow.io or synthetic based on hourly pop)
   let minutely = tomorrowData?.minutely;
@@ -177,24 +180,24 @@ export async function getWeatherData(
     advice: 'Pollen counts are low. Great day for sensitive individuals.',
   };
 
-  // Historical comparison
-  const normalTemp = Math.round((owmData.current.temp - 0.9) * 10) / 10;
-  const tempDiff = Math.round((owmData.current.temp - normalTemp) * 10) / 10;
+  // Historical comparison using real 10-year Open-Meteo archive baseline
+  const currentPrecip = owmData.hourly[0]?.rain_volume || (owmData.current.condition.toLowerCase().includes('rain') ? 3.5 : 0);
+  const precipDiff = Math.round((currentPrecip - normalData.normalPrecip) * 10) / 10;
   const historical: HistoricalComparison = {
     currentTemp: owmData.current.temp,
-    normalTemp,
-    tempDiff,
-    currentPrecip: owmData.current.condition.toLowerCase().includes('rain') ? 3.5 : 0,
-    normalPrecip: 2.1,
-    precipDiff: 1.4,
-    recordHigh: Math.round((owmData.current.temp + 8.5) * 10) / 10,
-    recordLow: Math.round((owmData.current.temp - 9.8) * 10) / 10,
-    baselinePeriod: '30-year climate normal (1991–2020)',
-    trendSummary: tempDiff > 0
-      ? `Today is ${Math.abs(tempDiff)}°C warmer than the seasonal baseline.`
-      : tempDiff < 0
-      ? `Today is ${Math.abs(tempDiff)}°C cooler than the seasonal baseline.`
-      : 'Temperatures are directly aligned with normal seasonal averages.',
+    normalTemp: normalData.tenYearAvg,
+    tempDiff: normalData.diff,
+    currentPrecip: Math.round(currentPrecip * 10) / 10,
+    normalPrecip: normalData.normalPrecip,
+    precipDiff,
+    recordHigh: normalData.recordHigh,
+    recordLow: normalData.recordLow,
+    baselinePeriod: normalData.baselinePeriod,
+    trendSummary: normalData.diff > 0.4
+      ? `Today is ${Math.abs(normalData.diff)}°C warmer than the 10-year climate average for this date.`
+      : normalData.diff < -0.4
+      ? `Today is ${Math.abs(normalData.diff)}°C cooler than the 10-year climate average for this date.`
+      : 'Temperatures are closely aligned with the 10-year climate average.',
   };
 
   // Activity recommendations

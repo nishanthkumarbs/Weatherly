@@ -97,7 +97,7 @@ export function HourlyForecastChart() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-bold text-base text-white">48-Hour Outlook</h3>
+              <h3 className="font-bold text-base text-primary">48-Hour Outlook</h3>
               {viewMode === 'models' && multiModelData && (
                 <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3 text-cyan-400" />
@@ -105,7 +105,7 @@ export function HourlyForecastChart() {
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-muted">
               {viewMode === 'models'
                 ? 'Multi-model spread & confidence (ECMWF, GFS, ICON)'
                 : 'High-resolution temperature & precipitation trend curve'}
@@ -114,14 +114,14 @@ export function HourlyForecastChart() {
         </div>
 
         {/* View Toggle */}
-        <div className="flex items-center bg-black/40 p-1 rounded-xl border border-white/10 self-start sm:self-auto gap-1">
+        <div className="flex items-center surface-subcard p-1 rounded-xl border border-subtle self-start sm:self-auto gap-1">
           <button
             type="button"
             onClick={() => setViewMode('chart')}
             className={`flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
               viewMode === 'chart'
                 ? 'bg-blue-500 text-white shadow-md'
-                : 'text-slate-400 hover:text-white'
+                : 'text-muted hover:text-primary'
             }`}
           >
             <TrendingUp className="w-3.5 h-3.5" />
@@ -134,7 +134,7 @@ export function HourlyForecastChart() {
             className={`flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
               viewMode === 'models'
                 ? 'bg-cyan-500 text-white shadow-md'
-                : 'text-slate-400 hover:text-white'
+                : 'text-muted hover:text-primary'
             }`}
           >
             <GitCompare className="w-3.5 h-3.5" />
@@ -147,7 +147,7 @@ export function HourlyForecastChart() {
             className={`flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
               viewMode === 'cards'
                 ? 'bg-blue-500 text-white shadow-md'
-                : 'text-slate-400 hover:text-white'
+                : 'text-muted hover:text-primary'
             }`}
           >
             <LayoutGrid className="w-3.5 h-3.5" />
@@ -174,17 +174,17 @@ export function HourlyForecastChart() {
                   if (!active || !payload || !payload.length) return null;
                   const item = payload[0].payload;
                   return (
-                    <div className="bg-slate-900/95 backdrop-blur-md border border-white/20 p-3 rounded-xl shadow-2xl text-xs space-y-1.5">
-                      <p className="font-bold text-cyan-300">{item.time}</p>
-                      <p className="text-white font-semibold flex items-center justify-between gap-4">
+                    <div className="surface-popover backdrop-blur-md border border-subtle p-3 rounded-xl shadow-2xl text-xs space-y-1.5">
+                      <p className="font-bold text-cyan-400">{item.time}</p>
+                      <p className="text-primary font-semibold flex items-center justify-between gap-4">
                         <span>Temperature:</span>
                         <span className="text-cyan-400">{formatTemperature(item.rawTemp, tempUnit)}</span>
                       </p>
-                      <p className="text-slate-300 flex items-center justify-between gap-4">
+                      <p className="text-secondary flex items-center justify-between gap-4">
                         <span>Precip Probability:</span>
                         <span className="text-indigo-400 font-bold">{item.pop}%</span>
                       </p>
-                      <p className="text-slate-300 capitalize flex items-center justify-between gap-4">
+                      <p className="text-secondary capitalize flex items-center justify-between gap-4">
                         <span>Conditions:</span>
                         <span>{item.description}</span>
                       </p>
@@ -220,24 +220,24 @@ export function HourlyForecastChart() {
                     if (!active || !payload || !payload.length) return null;
                     const d = payload[0].payload;
                     return (
-                      <div className="bg-slate-900/95 backdrop-blur-md border border-white/20 p-3 rounded-xl shadow-2xl text-xs space-y-1.5 min-w-[200px]">
-                        <p className="font-bold text-cyan-300">{d.time}</p>
+                      <div className="surface-popover backdrop-blur-md border border-subtle p-3 rounded-xl shadow-2xl text-xs space-y-1.5 min-w-[200px]">
+                        <p className="font-bold text-cyan-400">{d.time}</p>
                         <div className="space-y-1 pt-1">
                           <div className="flex items-center justify-between">
                             <span className="text-sky-400">ECMWF (European):</span>
-                            <strong className="text-white">{d.ecmwf}°</strong>
+                            <strong className="text-primary">{d.ecmwf}°</strong>
                           </div>
                           <div className="flex items-center justify-between">
                             <span className="text-amber-400">GFS (US / NOAA):</span>
-                            <strong className="text-white">{d.gfs}°</strong>
+                            <strong className="text-primary">{d.gfs}°</strong>
                           </div>
                           <div className="flex items-center justify-between">
                             <span className="text-purple-400">ICON (German DWD):</span>
-                            <strong className="text-white">{d.icon}°</strong>
+                            <strong className="text-primary">{d.icon}°</strong>
                           </div>
-                          <div className="border-t border-white/10 pt-1 flex items-center justify-between text-slate-400">
+                          <div className="border-t border-subtle pt-1 flex items-center justify-between text-muted">
                             <span>Model Spread:</span>
-                            <strong className="text-slate-200">±{d.spread}°</strong>
+                            <strong className="text-secondary">±{d.spread}°</strong>
                           </div>
                         </div>
                       </div>
@@ -277,11 +277,11 @@ export function HourlyForecastChart() {
             </ResponsiveContainer>
           </div>
 
-          <div className="p-3 rounded-xl bg-black/40 border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400">
+          <div className="p-3 rounded-xl surface-subcard border border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-muted">
             <span>
-              <strong>Confidence Analysis:</strong> Shaded agreement between Europe&apos;s ECMWF, US NOAA GFS, and German ICON models.
+              <strong className="text-primary">Confidence Analysis:</strong> Agreement between Europe&apos;s ECMWF, US NOAA GFS, and German ICON models.
             </span>
-            <span className="font-mono text-cyan-300">Avg spread: ±{multiModelData?.avgSpread ?? 1.2}°C</span>
+            <span className="font-mono text-cyan-400">Avg spread: ±{multiModelData?.avgSpread ?? 1.2}°C</span>
           </div>
         </div>
       )}
@@ -293,19 +293,19 @@ export function HourlyForecastChart() {
             return (
               <div
                 key={h.dt}
-                className="flex-shrink-0 flex flex-col items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-white/5 hover:border-cyan-500/30 transition-all w-24 text-center space-y-2"
+                className="flex-shrink-0 flex flex-col items-center justify-between p-3.5 rounded-2xl surface-pill border border-subtle hover:border-cyan-500/40 transition-all w-24 text-center space-y-2"
               >
-                <span className="text-xs text-slate-400 font-medium">{i === 0 ? 'Now' : formatHour(h.dt)}</span>
+                <span className="text-xs text-muted font-medium">{i === 0 ? 'Now' : formatHour(h.dt)}</span>
                 <WeatherIcon code={h.icon} condition={h.condition} isDay={isDay} className="w-8 h-8" />
                 <div>
-                  <p className="text-sm font-bold text-white">{formatTemperature(h.temp, tempUnit)}</p>
+                  <p className="text-sm font-bold text-primary">{formatTemperature(h.temp, tempUnit)}</p>
                   {h.pop > 0.1 && (
                     <span className="text-[10px] font-bold text-sky-400 bg-sky-500/10 px-1.5 py-0.2 rounded-full mt-0.5 inline-block">
                       {Math.round(h.pop * 100)}%
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] text-slate-400 font-mono">{formatSpeed(h.wind_speed, speedUnit)}</span>
+                <span className="text-[10px] text-muted font-mono">{formatSpeed(h.wind_speed, speedUnit)}</span>
               </div>
             );
           })}

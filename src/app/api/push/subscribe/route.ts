@@ -15,11 +15,11 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === 'unsubscribe') {
-      removeSubscription(subscription.endpoint);
+      await removeSubscription(subscription.endpoint);
       return NextResponse.json({ success: true, message: 'Unsubscribed successfully' });
     }
 
-    addSubscription(subscription, lat, lon, cityName);
+    await addSubscription(subscription, lat, lon, cityName);
     return NextResponse.json({ success: true, message: 'Push subscription registered successfully' });
   } catch (err) {
     console.error('Push subscribe error:', err);

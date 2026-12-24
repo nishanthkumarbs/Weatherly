@@ -31,11 +31,13 @@ export function Header() {
 
   const {
     tempUnit,
-    toggleTempUnit,
+    setTempUnit,
     speedUnit,
     setSpeedUnit,
     precipUnit,
     setPrecipUnit,
+    pressureUnit,
+    setPressureUnit,
   } = useUnits();
 
   const { theme, toggleTheme, dynamicBg, toggleDynamicBg } = useTheme();
@@ -114,7 +116,7 @@ export function Header() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          title: '⚠️ Severe Alert Test',
+          title: 'Severe Alert Test',
           message: `Testing NWS emergency alert push notification for ${data?.location.name || 'your area'}.`,
         }),
       });
@@ -144,9 +146,8 @@ export function Header() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-slate-950/60 border-b border-white/10 transition-colors">
+    <header className="sticky top-0 z-40 w-full backdrop-blur-xl surface-header border-b border-subtle transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        
         {/* Brand Logo */}
         <div className="flex items-center gap-3 flex-shrink-0">
           <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-500 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 text-white font-black text-xl">
@@ -154,21 +155,21 @@ export function Header() {
           </div>
           <div className="hidden sm:block">
             <div className="flex items-center gap-1.5">
-              <span className="font-extrabold text-lg tracking-tight text-white drop-shadow-sm">
+              <span className="font-extrabold text-lg tracking-tight text-primary">
                 Weatherly
               </span>
               <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
                 PRO
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 font-medium">Hyperlocal Precision</p>
+            <p className="text-[11px] text-muted font-medium">Hyperlocal Precision</p>
           </div>
         </div>
 
         {/* Search Bar & Geolocation Autocomplete */}
         <div ref={searchRef} className="relative flex-1 max-w-lg">
           <div className="relative flex items-center">
-            <Search className="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
+            <Search className="absolute left-3.5 w-4 h-4 text-muted pointer-events-none" />
             <input
               type="text"
               id="city-search-input"
@@ -179,7 +180,7 @@ export function Header() {
               }}
               onFocus={() => setDropdownOpen(true)}
               placeholder="Search city, postal code, or airport..."
-              className="w-full pl-10 pr-20 py-2 text-sm rounded-full bg-slate-900/80 border border-white/10 text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/50 transition-all shadow-inner"
+              className="w-full pl-10 pr-20 py-2 text-sm rounded-full surface-input border placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/50 transition-all shadow-inner"
             />
 
             <div className="absolute right-1.5 flex items-center gap-1">
@@ -187,7 +188,8 @@ export function Header() {
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                  aria-label="Clear search"
+                  className="p-1 rounded-full text-muted hover:text-primary surface-pill transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -197,7 +199,8 @@ export function Header() {
                 id="geolocation-btn"
                 onClick={detectUserLocation}
                 title="Use current GPS location"
-                className="p-1.5 rounded-full text-cyan-400 hover:text-cyan-200 hover:bg-cyan-500/20 transition-all"
+                aria-label="Use current GPS location"
+                className="p-1.5 rounded-full text-cyan-400 hover:bg-cyan-500/20 transition-all"
               >
                 <Compass className="w-4 h-4" />
               </button>
@@ -206,9 +209,9 @@ export function Header() {
 
           {/* Autocomplete dropdown */}
           {dropdownOpen && (searchResults.length > 0 || searching) && (
-            <div className="absolute left-0 right-0 mt-2 py-2 bg-slate-900/95 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl z-50 overflow-hidden divide-y divide-white/5">
+            <div className="absolute left-0 right-0 mt-2 py-2 surface-popover backdrop-blur-2xl border border-subtle rounded-2xl shadow-2xl z-50 overflow-hidden divide-y divide-slate-500/10">
               {searching && (
-                <div className="px-4 py-3 text-xs text-slate-400 flex items-center gap-2">
+                <div className="px-4 py-3 text-xs text-muted flex items-center gap-2">
                   <div className="w-3 h-3 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin" />
                   Searching global locations...
                 </div>
@@ -221,17 +224,17 @@ export function Header() {
                     setLocation(loc.lat, loc.lon, `${loc.name}${loc.country ? `, ${loc.country}` : ''}`);
                     setDropdownOpen(false);
                   }}
-                  className="w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-cyan-500/15 hover:text-cyan-300 flex items-center justify-between transition-colors"
+                  className="w-full px-4 py-2.5 text-left text-sm text-secondary hover:bg-cyan-500/15 hover:text-cyan-400 flex items-center justify-between transition-colors"
                 >
                   <div className="flex items-center gap-2.5">
                     <MapPin className="w-4 h-4 text-cyan-400 flex-shrink-0" />
                     <div>
-                      <span className="font-semibold text-white">{loc.name}</span>
-                      {loc.state && <span className="text-xs text-slate-400 ml-1.5">{loc.state}</span>}
-                      {loc.country && <span className="text-xs text-slate-400 ml-1.5 font-medium">({loc.country})</span>}
+                      <span className="font-semibold text-primary">{loc.name}</span>
+                      {loc.state && <span className="text-xs text-muted ml-1.5">{loc.state}</span>}
+                      {loc.country && <span className="text-xs text-muted ml-1.5 font-medium">({loc.country})</span>}
                     </div>
                   </div>
-                  <span className="text-[11px] text-slate-500 font-mono">
+                  <span className="text-[11px] text-muted font-mono">
                     {loc.lat.toFixed(1)}°, {loc.lon.toFixed(1)}°
                   </span>
                 </button>
@@ -242,7 +245,6 @@ export function Header() {
 
         {/* Right Action Tools */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          
           {/* Radar Map Launcher */}
           <button
             type="button"
@@ -258,9 +260,9 @@ export function Header() {
           <button
             type="button"
             id="unit-toggle-btn"
-            onClick={toggleTempUnit}
+            onClick={() => setTempUnit(tempUnit === 'celsius' ? 'fahrenheit' : 'celsius')}
             title={`Switch to ${tempUnit === 'celsius' ? 'Fahrenheit (°F)' : 'Celsius (°C)'}`}
-            className="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-white/10 text-white hover:bg-white/15 border border-white/10 transition-all font-mono"
+            className="px-2.5 py-1.5 text-xs font-bold rounded-xl surface-pill text-primary border border-subtle hover:border-cyan-500/40 transition-all font-mono"
           >
             {tempUnit === 'celsius' ? '°C' : '°F'}
           </button>
@@ -272,7 +274,8 @@ export function Header() {
             onClick={() => refreshWeather()}
             disabled={refreshing}
             title="Refresh forecast data"
-            className="p-2 rounded-xl bg-white/5 text-slate-300 hover:text-white hover:bg-white/10 border border-white/10 transition-all"
+            aria-label="Refresh forecast data"
+            className="p-2 rounded-xl surface-pill text-secondary hover:text-primary border border-subtle transition-all"
           >
             <RotateCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-cyan-400' : ''}`} />
           </button>
@@ -284,19 +287,20 @@ export function Header() {
               id="settings-menu-btn"
               onClick={() => setSettingsOpen(!settingsOpen)}
               title="Dashboard Settings & Units"
+              aria-label="Dashboard Settings and Units"
               className={`p-2 rounded-xl border transition-all ${
                 settingsOpen
-                  ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300'
-                  : 'bg-white/5 text-slate-300 hover:text-white hover:bg-white/10 border-white/10'
+                  ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-400'
+                  : 'surface-pill text-secondary hover:text-primary border-subtle'
               }`}
             >
               <Settings2 className="w-4 h-4" />
             </button>
 
             {settingsOpen && (
-              <div className="absolute right-0 mt-2 w-72 p-4 bg-slate-900/95 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl z-50 space-y-4">
-                <div className="flex items-center justify-between pb-2 border-b border-white/10">
-                  <span className="text-xs font-bold text-white uppercase tracking-wider">Preferences</span>
+              <div className="absolute right-0 mt-2 w-72 p-4 surface-popover backdrop-blur-2xl border border-subtle rounded-2xl shadow-2xl z-50 space-y-3.5">
+                <div className="flex items-center justify-between pb-2 border-b border-subtle">
+                  <span className="text-xs font-bold text-primary uppercase tracking-wider">Preferences</span>
                   {data?.isDemoMode && (
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
                       Demo Mode
@@ -304,24 +308,24 @@ export function Header() {
                   )}
                 </div>
 
-                {/* Units */}
-                <div className="space-y-2">
-                  <label className="text-xs text-slate-400 font-medium">Temperature</label>
-                  <div className="grid grid-cols-2 gap-1.5 bg-black/30 p-1 rounded-xl border border-white/5">
+                {/* Temperature Unit */}
+                <div className="space-y-1.5">
+                  <label className="text-xs text-muted font-medium">Temperature</label>
+                  <div className="grid grid-cols-2 gap-1.5 surface-subcard p-1 rounded-xl border border-subtle">
                     <button
                       type="button"
-                      onClick={() => toggleTempUnit()}
+                      onClick={() => setTempUnit('celsius')}
                       className={`py-1 text-xs rounded-lg font-semibold transition-all ${
-                        tempUnit === 'celsius' ? 'bg-cyan-500 text-white shadow' : 'text-slate-400 hover:text-white'
+                        tempUnit === 'celsius' ? 'bg-cyan-500 text-white shadow' : 'text-muted hover:text-primary'
                       }`}
                     >
                       Celsius (°C)
                     </button>
                     <button
                       type="button"
-                      onClick={() => toggleTempUnit()}
+                      onClick={() => setTempUnit('fahrenheit')}
                       className={`py-1 text-xs rounded-lg font-semibold transition-all ${
-                        tempUnit === 'fahrenheit' ? 'bg-cyan-500 text-white shadow' : 'text-slate-400 hover:text-white'
+                        tempUnit === 'fahrenheit' ? 'bg-cyan-500 text-white shadow' : 'text-muted hover:text-primary'
                       }`}
                     >
                       Fahrenheit (°F)
@@ -330,16 +334,16 @@ export function Header() {
                 </div>
 
                 {/* Wind Speed Units */}
-                <div className="space-y-2">
-                  <label className="text-xs text-slate-400 font-medium">Wind Speed</label>
-                  <div className="grid grid-cols-3 gap-1 bg-black/30 p-1 rounded-xl border border-white/5">
+                <div className="space-y-1.5">
+                  <label className="text-xs text-muted font-medium">Wind Speed</label>
+                  <div className="grid grid-cols-3 gap-1 surface-subcard p-1 rounded-xl border border-subtle">
                     {(['kmh', 'mph', 'ms'] as const).map((unit) => (
                       <button
                         key={unit}
                         type="button"
                         onClick={() => setSpeedUnit(unit)}
                         className={`py-1 text-[11px] font-semibold rounded-lg transition-all ${
-                          speedUnit === unit ? 'bg-cyan-500 text-white' : 'text-slate-400 hover:text-white'
+                          speedUnit === unit ? 'bg-cyan-500 text-white' : 'text-muted hover:text-primary'
                         }`}
                       >
                         {unit}
@@ -349,14 +353,14 @@ export function Header() {
                 </div>
 
                 {/* Precipitation Units */}
-                <div className="space-y-2">
-                  <label className="text-xs text-slate-400 font-medium">Precipitation</label>
-                  <div className="grid grid-cols-2 gap-1.5 bg-black/30 p-1 rounded-xl border border-white/5">
+                <div className="space-y-1.5">
+                  <label className="text-xs text-muted font-medium">Precipitation</label>
+                  <div className="grid grid-cols-2 gap-1.5 surface-subcard p-1 rounded-xl border border-subtle">
                     <button
                       type="button"
                       onClick={() => setPrecipUnit('mm')}
                       className={`py-1 text-xs rounded-lg font-semibold transition-all ${
-                        precipUnit === 'mm' ? 'bg-cyan-500 text-white' : 'text-slate-400 hover:text-white'
+                        precipUnit === 'mm' ? 'bg-cyan-500 text-white' : 'text-muted hover:text-primary'
                       }`}
                     >
                       Millimeters (mm)
@@ -365,7 +369,7 @@ export function Header() {
                       type="button"
                       onClick={() => setPrecipUnit('inch')}
                       className={`py-1 text-xs rounded-lg font-semibold transition-all ${
-                        precipUnit === 'inch' ? 'bg-cyan-500 text-white' : 'text-slate-400 hover:text-white'
+                        precipUnit === 'inch' ? 'bg-cyan-500 text-white' : 'text-muted hover:text-primary'
                       }`}
                     >
                       Inches (in)
@@ -373,29 +377,58 @@ export function Header() {
                   </div>
                 </div>
 
+                {/* Pressure Units */}
+                <div className="space-y-1.5">
+                  <label className="text-xs text-muted font-medium">Pressure</label>
+                  <div className="grid grid-cols-2 gap-1.5 surface-subcard p-1 rounded-xl border border-subtle">
+                    <button
+                      type="button"
+                      onClick={() => setPressureUnit('hPa')}
+                      className={`py-1 text-xs rounded-lg font-semibold transition-all ${
+                        pressureUnit === 'hPa' ? 'bg-cyan-500 text-white' : 'text-muted hover:text-primary'
+                      }`}
+                    >
+                      hPa / mbar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPressureUnit('inHg')}
+                      className={`py-1 text-xs rounded-lg font-semibold transition-all ${
+                        pressureUnit === 'inHg' ? 'bg-cyan-500 text-white' : 'text-muted hover:text-primary'
+                      }`}
+                    >
+                      inHg
+                    </button>
+                  </div>
+                </div>
+
                 {/* Visuals: Theme & Atmosphere */}
-                <div className="pt-2 border-t border-white/10 space-y-2.5">
+                <div className="pt-2 border-t border-subtle space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-300">Theme</span>
+                    <span className="text-xs text-secondary">Theme</span>
                     <button
                       type="button"
                       onClick={toggleTheme}
-                      className="p-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-slate-200 transition-colors flex items-center gap-1.5 text-xs"
+                      className="px-2.5 py-1.5 rounded-lg surface-pill border border-subtle text-primary transition-colors flex items-center gap-1.5 text-xs font-medium"
                     >
-                      {theme === 'dark' ? <Moon className="w-3.5 h-3.5 text-indigo-300" /> : <Sun className="w-3.5 h-3.5 text-amber-400" />}
+                      {theme === 'dark' ? (
+                        <Moon className="w-3.5 h-3.5 text-indigo-300" />
+                      ) : (
+                        <Sun className="w-3.5 h-3.5 text-amber-500" />
+                      )}
                       <span className="capitalize">{theme}</span>
                     </button>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-300">Atmospheric Sky FX</span>
+                    <span className="text-xs text-secondary">Atmospheric Sky FX</span>
                     <button
                       type="button"
                       onClick={toggleDynamicBg}
                       className={`px-2 py-1 rounded-lg text-xs font-medium transition-colors ${
                         dynamicBg
                           ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
-                          : 'bg-white/10 text-slate-400'
+                          : 'surface-pill text-muted border border-subtle'
                       }`}
                     >
                       {dynamicBg ? 'Enabled' : 'Disabled'}
@@ -403,11 +436,11 @@ export function Header() {
                   </div>
 
                   {/* Web Push Alerts */}
-                  <div className="pt-2 border-t border-white/10 space-y-2">
+                  <div className="pt-2 border-t border-subtle space-y-2">
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="text-xs text-white font-medium block">Push Notifications</span>
-                        <span className="text-[10px] text-slate-400 block">Severe NWS alerts</span>
+                        <span className="text-xs text-primary font-medium block">Push Notifications</span>
+                        <span className="text-[10px] text-muted block">Severe NWS alerts</span>
                       </div>
                       <button
                         type="button"
@@ -415,7 +448,7 @@ export function Header() {
                         className={`px-2 py-1 rounded-lg text-xs font-semibold transition-colors ${
                           pushEnabled
                             ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                            : 'bg-white/10 text-slate-300 hover:bg-white/15'
+                            : 'surface-pill text-secondary border border-subtle'
                         }`}
                       >
                         {pushEnabled ? 'Subscribed' : 'Enable'}
@@ -433,21 +466,19 @@ export function Header() {
                     )}
                   </div>
                 </div>
-
               </div>
             )}
           </div>
-
         </div>
-
       </div>
 
       {/* Demo Mode Notice Strip if keys not set */}
       {data?.isDemoMode && (
-        <div className="bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-amber-500/20 border-t border-b border-amber-500/30 px-4 py-1.5 text-center text-xs text-amber-200 flex items-center justify-center gap-2">
+        <div className="bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-amber-500/20 border-t border-b border-amber-500/30 px-4 py-1.5 text-center text-xs text-amber-300 flex items-center justify-center gap-2">
           <AlertCircle className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
           <span>
-            <strong>Simulated Data Active:</strong> Add your free OpenWeather &amp; Tomorrow.io keys to <code className="bg-black/30 px-1 py-0.5 rounded text-[11px]">.env.local</code> to enable live satellite feeds.
+            <strong>Simulated Data Active:</strong> Add your OpenWeather &amp; Tomorrow.io keys to{' '}
+            <code className="surface-subcard px-1 py-0.5 rounded text-[11px]">.env.local</code> to enable live feeds.
           </span>
         </div>
       )}

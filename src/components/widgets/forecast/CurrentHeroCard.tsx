@@ -2,7 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 import { useWeather, useUnits } from '@/contexts';
-import { formatTemperature, formatSpeed, getWindCompass } from '@/utils';
+import {
+  formatTemperature,
+  formatTempDelta,
+  formatSpeed,
+  formatPressure,
+  getWindCompass,
+} from '@/utils';
 import { WeatherIcon } from '@/components/ui/WeatherIcon';
 import { MapPin, ArrowUp, ArrowDown, Droplets, Wind, Gauge, Compass } from 'lucide-react';
 
@@ -14,7 +20,7 @@ interface NormalComparison {
 
 export function CurrentHeroCard() {
   const { data } = useWeather();
-  const { tempUnit, speedUnit } = useUnits();
+  const { tempUnit, speedUnit, pressureUnit } = useUnits();
   const [normalComparison, setNormalComparison] = useState<NormalComparison | null>(null);
 
   const lat = data?.location.lat;
@@ -45,13 +51,20 @@ export function CurrentHeroCard() {
     minute: '2-digit',
   });
 
+  const renderNormalLabel = (comp: NormalComparison): string => {
+    if (Math.abs(comp.diff) < 0.5) return 'Right on the 10-year usual';
+    const deltaFormatted = formatTempDelta(Math.abs(comp.diff), tempUnit).replace(/^\+/, '');
+    return comp.diff > 0
+      ? `${deltaFormatted} warmer than 10-yr usual`
+      : `${deltaFormatted} cooler than 10-yr usual`;
+  };
+
   return (
     <div className="glass-panel p-6 sm:p-8 relative overflow-hidden group">
       {/* Background radial accent */}
       <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none group-hover:bg-cyan-500/15 transition-all duration-700" />
 
       <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        
         {/* Left: Location, Time & Big Temp */}
         <div className="space-y-4">
           <div className="space-y-1">
@@ -59,33 +72,33 @@ export function CurrentHeroCard() {
               <MapPin className="w-4 h-4" />
               <span>{data.location.name}</span>
               {data.location.country && (
-                <span className="text-slate-400 font-normal">({data.location.country})</span>
+                <span className="text-muted font-normal">({data.location.country})</span>
               )}
             </div>
-            <p className="text-xs text-slate-400 font-medium">
+            <p className="text-xs text-muted font-medium">
               {formattedDate} • Updated at {formattedTime}
             </p>
           </div>
 
           <div className="flex items-baseline gap-4">
-            <h1 className="text-6xl sm:text-7xl lg:text-8xl font-black tracking-tighter text-white drop-shadow-md">
+            <h1 className="text-6xl sm:text-7xl lg:text-8xl font-black tracking-tighter text-primary drop-shadow-sm">
               {formatTemperature(current.temp, tempUnit)}
             </h1>
 
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+              <div className="flex items-center gap-2 text-xs font-semibold text-secondary">
                 <span className="flex items-center text-rose-400">
                   <ArrowUp className="w-3.5 h-3.5" />
                   {formatTemperature(current.temp_max, tempUnit)}
                 </span>
-                <span className="text-slate-500">/</span>
+                <span className="text-muted">/</span>
                 <span className="flex items-center text-sky-400">
                   <ArrowDown className="w-3.5 h-3.5" />
                   {formatTemperature(current.temp_min, tempUnit)}
                 </span>
               </div>
-              <p className="text-xs text-slate-300 font-medium">
-                Feels like <strong className="text-white">{formatTemperature(current.feels_like, tempUnit)}</strong>
+              <p className="text-xs text-secondary font-medium">
+                Feels like <strong className="text-primary">{formatTemperature(current.feels_like, tempUnit)}</strong>
               </p>
             </div>
           </div>
@@ -103,12 +116,12 @@ export function CurrentHeroCard() {
                     ? 'bg-sky-500/20 text-sky-300 border-sky-500/30'
                     : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
                 }`}
-                title={`10-Year historical average for this date: ${normalComparison.tenYearAvg}°C`}
+                title={`10-Year historical average for this date: ${formatTemperature(normalComparison.tenYearAvg, tempUnit)}`}
               >
-                <span>{normalComparison.comparisonText}</span>
+                <span>{renderNormalLabel(normalComparison)}</span>
               </span>
             )}
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-muted">
               Dew point: {formatTemperature(current.dew_point, tempUnit)}
             </span>
           </div>
@@ -116,32 +129,32 @@ export function CurrentHeroCard() {
 
         {/* Right: Weather Hero Icon & Key Quick Metrics */}
         <div className="flex flex-col sm:flex-row items-center md:items-end gap-6">
-          <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm shadow-inner">
+          <div className="flex flex-col items-center justify-center p-4 rounded-2xl surface-pill border border-subtle backdrop-blur-sm shadow-inner">
             <WeatherIcon
               code={current.icon}
               condition={current.condition}
               isDay={isDay}
               className="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-2xl"
             />
-            <span className="text-sm font-bold text-white mt-1 capitalize">{current.condition}</span>
+            <span className="text-sm font-bold text-primary mt-1 capitalize">{current.condition}</span>
           </div>
 
           {/* Quick Metrics Capsule */}
           <div className="grid grid-cols-2 gap-3 w-full sm:w-auto">
-            <div className="p-3 rounded-xl bg-white/5 border border-white/5 space-y-0.5">
-              <div className="flex items-center gap-1.5 text-slate-400 text-xs font-medium">
+            <div className="p-3 rounded-xl surface-pill border border-subtle space-y-0.5">
+              <div className="flex items-center gap-1.5 text-muted text-xs font-medium">
                 <Droplets className="w-3.5 h-3.5 text-cyan-400" />
                 <span>Humidity</span>
               </div>
-              <p className="text-sm font-bold text-white">{current.humidity}%</p>
+              <p className="text-sm font-bold text-primary">{current.humidity}%</p>
             </div>
 
-            <div className="p-3 rounded-xl bg-white/5 border border-white/5 space-y-0.5">
-              <div className="flex items-center gap-1.5 text-slate-400 text-xs font-medium">
+            <div className="p-3 rounded-xl surface-pill border border-subtle space-y-0.5">
+              <div className="flex items-center gap-1.5 text-muted text-xs font-medium">
                 <Wind className="w-3.5 h-3.5 text-teal-400" />
                 <span>Wind</span>
               </div>
-              <p className="text-sm font-bold text-white flex items-center gap-1">
+              <p className="text-sm font-bold text-primary flex items-center gap-1">
                 <span>{formatSpeed(current.wind_speed, speedUnit)}</span>
                 <span className="text-[11px] text-teal-300 font-mono">
                   {getWindCompass(current.wind_deg)}
@@ -149,25 +162,23 @@ export function CurrentHeroCard() {
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-white/5 border border-white/5 space-y-0.5">
-              <div className="flex items-center gap-1.5 text-slate-400 text-xs font-medium">
+            <div className="p-3 rounded-xl surface-pill border border-subtle space-y-0.5">
+              <div className="flex items-center gap-1.5 text-muted text-xs font-medium">
                 <Gauge className="w-3.5 h-3.5 text-purple-400" />
                 <span>Pressure</span>
               </div>
-              <p className="text-sm font-bold text-white">{current.pressure} hPa</p>
+              <p className="text-sm font-bold text-primary">{formatPressure(current.pressure, pressureUnit)}</p>
             </div>
 
-            <div className="p-3 rounded-xl bg-white/5 border border-white/5 space-y-0.5">
-              <div className="flex items-center gap-1.5 text-slate-400 text-xs font-medium">
+            <div className="p-3 rounded-xl surface-pill border border-subtle space-y-0.5">
+              <div className="flex items-center gap-1.5 text-muted text-xs font-medium">
                 <Compass className="w-3.5 h-3.5 text-amber-400" />
                 <span>UV Index</span>
               </div>
-              <p className="text-sm font-bold text-white">{current.uvi} / 11</p>
+              <p className="text-sm font-bold text-primary">{current.uvi} / 11</p>
             </div>
           </div>
-
         </div>
-
       </div>
     </div>
   );
