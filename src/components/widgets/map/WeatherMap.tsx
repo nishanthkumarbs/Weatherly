@@ -250,6 +250,8 @@ export default function WeatherMap({ height = '460px' }: { height?: string }) {
                 key={layer.id}
                 type="button"
                 onClick={() => setActiveLayer(layer.id)}
+                aria-pressed={activeLayer === layer.id}
+                aria-label={`Show ${layer.label} radar layer`}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
                   activeLayer === layer.id
                     ? 'bg-cyan-500 text-white shadow'
@@ -266,6 +268,7 @@ export default function WeatherMap({ height = '460px' }: { height?: string }) {
             type="button"
             onClick={recenter}
             title="Recenter on current city"
+            aria-label="Recenter map on current city"
             className="p-1.5 rounded-xl surface-pill border border-subtle text-secondary hover:text-primary transition-colors"
           >
             <Compass className="w-4 h-4 text-cyan-400" />
@@ -275,6 +278,7 @@ export default function WeatherMap({ height = '460px' }: { height?: string }) {
             type="button"
             onClick={() => setActiveMapModal(true)}
             title="Open Fullscreen Radar"
+            aria-label="Open fullscreen radar map"
             className="p-1.5 rounded-xl surface-pill border border-subtle text-secondary hover:text-primary transition-colors"
           >
             <Maximize2 className="w-4 h-4" />
@@ -296,6 +300,7 @@ export default function WeatherMap({ height = '460px' }: { height?: string }) {
             max="1"
             step="0.05"
             value={opacity}
+            aria-label="Radar overlay opacity"
             onChange={(e) => setOpacity(parseFloat(e.target.value))}
             className="w-16 accent-cyan-400 h-1 bg-slate-700 rounded-lg cursor-pointer"
           />
@@ -309,6 +314,7 @@ export default function WeatherMap({ height = '460px' }: { height?: string }) {
                 <button
                   type="button"
                   onClick={() => setIsPlaying(!isPlaying)}
+                  aria-label={isPlaying ? 'Pause radar animation' : 'Play radar animation'}
                   className="p-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-white font-bold transition-all shadow-md shadow-cyan-500/20"
                 >
                   {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
@@ -348,6 +354,7 @@ export default function WeatherMap({ height = '460px' }: { height?: string }) {
                 min="0"
                 max={radarFrames.length - 1}
                 value={activeFrameIndex}
+                aria-label="Scrub past 2 hours radar timeline"
                 onChange={(e) => {
                   setIsPlaying(false);
                   setActiveFrameIndex(parseInt(e.target.value, 10));

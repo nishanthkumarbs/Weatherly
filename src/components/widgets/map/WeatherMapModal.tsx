@@ -24,7 +24,12 @@ export function WeatherMapModal() {
   if (!activeMapModal) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="radar-modal-title"
+    >
       <div className="relative w-full max-w-6xl surface-popover border border-subtle rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-subtle flex items-center justify-between surface-header">
@@ -33,7 +38,7 @@ export function WeatherMapModal() {
               <Layers className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-base text-primary">Full-Screen Meteorological Radar</h3>
+              <h3 id="radar-modal-title" className="font-bold text-base text-primary">Full-Screen Meteorological Radar</h3>
               <p className="text-xs text-muted">Live multi-spectral weather tracking</p>
             </div>
           </div>
@@ -41,6 +46,7 @@ export function WeatherMapModal() {
           <button
             type="button"
             onClick={() => setActiveMapModal(false)}
+            aria-label="Close fullscreen radar map"
             className="p-2 rounded-xl surface-pill text-secondary hover:text-primary transition-colors"
           >
             <X className="w-5 h-5" />

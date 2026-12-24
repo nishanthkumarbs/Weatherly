@@ -1,12 +1,21 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useWidgetOrder } from '@/contexts';
 import { SlidersHorizontal, RotateCcw, X, Eye, EyeOff, ArrowUp, ArrowDown } from 'lucide-react';
 
 export function WidgetCustomizer() {
   const [isOpen, setIsOpen] = useState(false);
   const { widgets, moveWidget, toggleWidget, resetOrder, isCustomized } = useWidgetOrder();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
 
   return (
     <>
@@ -26,13 +35,18 @@ export function WidgetCustomizer() {
 
       {/* Modal Drawer */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="widget-customizer-title"
+        >
           <div className="w-full max-w-lg surface-popover border border-subtle rounded-3xl p-6 shadow-2xl space-y-5 max-h-[85vh] flex flex-col">
             <div className="flex items-center justify-between pb-3 border-b border-subtle">
               <div className="flex items-center gap-2.5">
                 <SlidersHorizontal className="w-5 h-5 text-cyan-400" />
                 <div>
-                  <h3 className="font-bold text-base text-primary">Reorder &amp; Toggle Widgets</h3>
+                  <h3 id="widget-customizer-title" className="font-bold text-base text-primary">Reorder &amp; Toggle Widgets</h3>
                   <p className="text-xs text-muted">Tailor your personal weather dashboard</p>
                 </div>
               </div>
@@ -40,6 +54,7 @@ export function WidgetCustomizer() {
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
+                aria-label="Close dashboard customizer"
                 className="p-1.5 rounded-xl surface-pill text-muted hover:text-primary transition-colors"
               >
                 <X className="w-5 h-5" />

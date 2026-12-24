@@ -4,6 +4,7 @@ import React from 'react';
 import { ThemeProvider, UnitsProvider, WeatherProvider, WidgetOrderProvider } from '@/contexts';
 import { WeatherBackground } from './WeatherBackground';
 import { Header } from './Header';
+import { KeyboardShortcuts } from './KeyboardShortcuts';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -14,6 +15,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
             <div className="relative min-h-screen flex flex-col selection:bg-cyan-500 selection:text-white">
               <WeatherBackground />
               <Header />
+              <KeyboardShortcuts />
               <div className="flex-1 pb-16">{children}</div>
 
               {/* Minimal Footer */}

@@ -131,7 +131,7 @@ export function Header() {
     }
   };
 
-  // Close search dropdown on outside click
+  // Close search dropdown and settings popover on outside click or Escape key
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
@@ -141,8 +141,18 @@ export function Header() {
         setSettingsOpen(false);
       }
     }
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setDropdownOpen(false);
+        setSettingsOpen(false);
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
   }, []);
 
   return (
@@ -179,7 +189,8 @@ export function Header() {
                 setDropdownOpen(true);
               }}
               onFocus={() => setDropdownOpen(true)}
-              placeholder="Search city, postal code, or airport..."
+              placeholder="Search city, postal code, or airport... (Press /)"
+              aria-label="Search city, postal code, or airport"
               className="w-full pl-10 pr-20 py-2 text-sm rounded-full surface-input border placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/50 transition-all shadow-inner"
             />
 
@@ -288,6 +299,8 @@ export function Header() {
               onClick={() => setSettingsOpen(!settingsOpen)}
               title="Dashboard Settings & Units"
               aria-label="Dashboard Settings and Units"
+              aria-expanded={settingsOpen}
+              aria-haspopup="dialog"
               className={`p-2 rounded-xl border transition-all ${
                 settingsOpen
                   ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-400'
