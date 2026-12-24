@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { sendNotificationToAll, pushSubscriptions } from '@/services/push-subscriptions';
+import { sendNotificationToAll, getSubscriptions } from '@/services/push-subscriptions';
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { title = 'Severe Weather Alert', message = 'Test advisory from Weatherly.', url = '/' } = body;
 
-    if (pushSubscriptions.length === 0) {
+    const subscribers = await getSubscriptions();
+    if (subscribers.length === 0) {
       return NextResponse.json({
         success: false,
         message: 'No active push subscriptions found. Please enable alerts in settings first.',
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       sentCount: results.filter((r) => r.status === 'fulfilled').length,
-      totalSubscribers: pushSubscriptions.length,
+      totalSubscribers: subscribers.length,
     });
   } catch (err) {
     console.error('Push send error:', err);

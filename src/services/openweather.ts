@@ -205,11 +205,14 @@ export async function fetchOWMOneCall(lat: number, lon: number): Promise<{
     console.warn('One Call 3.0 fetch failed:', err);
   }
 
-  // 2. Seamless Fallback: Weather 2.5 + Forecast 2.5 (Supported on all standard OWM keys)
+  // 2. Seamless Fallback: Weather 2.5 + Forecast 2.5 + Open-Meteo 1h Hourly & UV Index
   try {
-    const [currentRes, forecastRes] = await Promise.all([
+    const omUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=uv_index&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,relative_humidity_2m,wind_speed_10m,wind_direction_10m,uv_index,weather_code&daily=uv_index_max&forecast_days=7&wind_speed_unit=ms&timeformat=unixtime`;
+
+    const [currentRes, forecastRes, omRes] = await Promise.all([
       fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${OWM_API_KEY}`),
       fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&units=metric&appid=${OWM_API_KEY}`),
+      fetch(omUrl).catch(() => null),
     ]);
 
     if (!currentRes.ok || !forecastRes.ok) {
@@ -219,6 +222,22 @@ export async function fetchOWMOneCall(lat: number, lon: number): Promise<{
 
     const cur = await currentRes.json();
     const fcast = await forecastRes.json();
+    const om = omRes && omRes.ok ? await omRes.json() : null;
+
+    const mapWmoCode = (code: number): { condition: string; description: string; icon: string } => {
+      if (code === 0) return { condition: 'Clear', description: 'clear sky', icon: '01d' };
+      if (code <= 3) return { condition: 'Clouds', description: code === 1 ? 'mainly clear' : code === 2 ? 'partly cloudy' : 'overcast', icon: code === 1 ? '02d' : '04d' };
+      if (code === 45 || code === 48) return { condition: 'Fog', description: 'foggy', icon: '50d' };
+      if (code >= 51 && code <= 57) return { condition: 'Drizzle', description: 'drizzle', icon: '09d' };
+      if (code >= 61 && code <= 67) return { condition: 'Rain', description: 'rain', icon: '10d' };
+      if (code >= 71 && code <= 77) return { condition: 'Snow', description: 'snow', icon: '13d' };
+      if (code >= 80 && code <= 82) return { condition: 'Rain', description: 'rain showers', icon: '09d' };
+      if (code >= 95) return { condition: 'Thunderstorm', description: 'thunderstorm', icon: '11d' };
+      return { condition: 'Clouds', description: 'cloudy', icon: '03d' };
+    };
+
+    const currentUvi =
+      typeof om?.current?.uv_index === 'number' ? Math.round(om.current.uv_index * 10) / 10 : 0;
 
     const current: CurrentWeather = {
       temp: Math.round(cur.main.temp * 10) / 10,
@@ -230,7 +249,7 @@ export async function fetchOWMOneCall(lat: number, lon: number): Promise<{
       wind_speed: cur.wind.speed,
       wind_deg: cur.wind.deg || 0,
       wind_gust: cur.wind.gust,
-      uvi: 5, // estimated for 2.5
+      uvi: currentUvi,
       visibility: cur.visibility || 10000,
       dew_point: Math.round((cur.main.temp - (100 - cur.main.humidity) / 5) * 10) / 10,
       clouds: cur.clouds?.all || 0,
@@ -253,21 +272,59 @@ export async function fetchOWMOneCall(lat: number, lon: number): Promise<{
 
     const forecastItems: OWMForecastListItem[] = fcast.list || [];
 
-    // Transform 3-hour items to hourly items
-    const hourly: HourlyForecastItem[] = forecastItems.map((item) => ({
-      dt: item.dt,
-      temp: Math.round(item.main.temp * 10) / 10,
-      feels_like: Math.round(item.main.feels_like * 10) / 10,
-      pop: item.pop || 0,
-      rain_volume: item.rain?.['3h'] ? item.rain['3h'] / 3 : 0,
-      humidity: item.main.humidity,
-      wind_speed: item.wind.speed,
-      wind_deg: item.wind.deg || 0,
-      condition: item.weather[0]?.main || 'Clear',
-      description: item.weather[0]?.description || '',
-      icon: item.weather[0]?.icon || '01d',
-      uvi: 4,
-    }));
+    // Prefer true 1-hour 48-hour forecast + UV index from Open-Meteo when available
+    let hourly: HourlyForecastItem[];
+    if (Array.isArray(om?.hourly?.time) && om.hourly.time.length > 0) {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const startIndex = Math.max(
+        0,
+        om.hourly.time.findIndex((t: number) => t >= nowSec - 1800)
+      );
+      hourly = om.hourly.time.slice(startIndex, startIndex + 48).map((dt: number, offset: number) => {
+        const idx = startIndex + offset;
+        const wmo = mapWmoCode(om.hourly.weather_code?.[idx] ?? 0);
+        return {
+          dt,
+          temp: Math.round((om.hourly.temperature_2m?.[idx] ?? current.temp) * 10) / 10,
+          feels_like: Math.round((om.hourly.apparent_temperature?.[idx] ?? current.feels_like) * 10) / 10,
+          pop: Math.round(((om.hourly.precipitation_probability?.[idx] ?? 0) / 100) * 100) / 100,
+          rain_volume: om.hourly.precipitation?.[idx] ?? 0,
+          humidity: om.hourly.relative_humidity_2m?.[idx] ?? current.humidity,
+          wind_speed: Math.round((om.hourly.wind_speed_10m?.[idx] ?? current.wind_speed) * 10) / 10,
+          wind_deg: om.hourly.wind_direction_10m?.[idx] ?? current.wind_deg,
+          condition: wmo.condition,
+          description: wmo.description,
+          icon: wmo.icon,
+          uvi: Math.round((om.hourly.uv_index?.[idx] ?? 0) * 10) / 10,
+        };
+      });
+    } else {
+      // Fallback: interpolate OWM 3-hour blocks into 1-hour steps
+      hourly = [];
+      for (let i = 0; i < forecastItems.length && hourly.length < 48; i++) {
+        const item = forecastItems[i];
+        const next = forecastItems[i + 1];
+        for (let step = 0; step < 3 && hourly.length < 48; step++) {
+          const ratio = step / 3;
+          const temp = next ? item.main.temp + (next.main.temp - item.main.temp) * ratio : item.main.temp;
+          const feels = next ? item.main.feels_like + (next.main.feels_like - item.main.feels_like) * ratio : item.main.feels_like;
+          hourly.push({
+            dt: item.dt + step * 3600,
+            temp: Math.round(temp * 10) / 10,
+            feels_like: Math.round(feels * 10) / 10,
+            pop: item.pop || 0,
+            rain_volume: item.rain?.['3h'] ? Math.round((item.rain['3h'] / 3) * 10) / 10 : 0,
+            humidity: item.main.humidity,
+            wind_speed: item.wind.speed,
+            wind_deg: item.wind.deg || 0,
+            condition: item.weather[0]?.main || 'Clear',
+            description: item.weather[0]?.description || '',
+            icon: item.weather[0]?.icon || '01d',
+            uvi: currentUvi,
+          });
+        }
+      }
+    }
 
     // Group 3-hour forecast by day for daily forecast
     const dailyMap = new Map<string, OWMForecastListItem[]>();
@@ -277,12 +334,15 @@ export async function fetchOWMOneCall(lat: number, lon: number): Promise<{
       dailyMap.get(dayKey)?.push(item);
     }
 
+    const dailyUviMax: number[] = om?.daily?.uv_index_max || [];
+
     const daily: DailyForecastItem[] = Array.from(dailyMap.entries()).slice(0, 7).map(([, items], idx) => {
       const temps = items.map((it) => it.main.temp);
       const min = Math.min(...temps);
       const max = Math.max(...temps);
       const rep = items[Math.floor(items.length / 2)] || items[0];
       const maxPop = Math.max(...items.map((it) => it.pop || 0));
+      const dayUvi = typeof dailyUviMax[idx] === 'number' ? Math.round(dailyUviMax[idx] * 10) / 10 : currentUvi;
 
       return {
         dt: rep.dt,
@@ -300,7 +360,7 @@ export async function fetchOWMOneCall(lat: number, lon: number): Promise<{
         condition: rep.weather[0]?.main || 'Clear',
         description: rep.weather[0]?.description || '',
         icon: rep.weather[0]?.icon || '01d',
-        uvi: 5,
+        uvi: dayUvi,
         sunrise: cur.sys.sunrise + idx * 86400,
         sunset: cur.sys.sunset + idx * 86400,
         moon_phase: (0.2 + idx * 0.035) % 1,

@@ -115,8 +115,10 @@ export function WeatherBackground() {
         </div>
       )}
 
-      {/* Subtle Noise / Vignette */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,transparent_0%,rgba(0,0,0,0.4)_100%)] opacity-70" />
+      {/* Subtle Vignette (dark mode only) */}
+      {theme === 'dark' && (
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,transparent_0%,rgba(0,0,0,0.4)_100%)] opacity-70" />
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 export { serverCache } from './cache';
+export { getTenYearHistoricalNormal } from './historical-normal';
 export { generateMockWeatherData } from './mock-weather';
 export {
   fetchOWMOneCall,
@@ -13,7 +14,9 @@ export {
   VAPID_PRIVATE_KEY,
   VAPID_SUBJECT,
   pushSubscriptions,
+  getSubscriptions,
   addSubscription,
   removeSubscription,
+  sendNotificationToSubscription,
   sendNotificationToAll,
 } from './push-subscriptions';

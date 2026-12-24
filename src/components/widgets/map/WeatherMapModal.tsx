@@ -25,23 +25,23 @@ export function WeatherMapModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-6xl bg-slate-900 border border-white/15 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+      <div className="relative w-full max-w-6xl surface-popover border border-subtle rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-slate-950/60">
+        <div className="px-6 py-4 border-b border-subtle flex items-center justify-between surface-header">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
               <Layers className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-base text-white">Full-Screen Meteorological Radar</h3>
-              <p className="text-xs text-slate-400">Live multi-spectral weather tracking</p>
+              <h3 className="font-bold text-base text-primary">Full-Screen Meteorological Radar</h3>
+              <p className="text-xs text-muted">Live multi-spectral weather tracking</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={() => setActiveMapModal(false)}
-            className="p-2 rounded-xl bg-white/10 text-slate-300 hover:text-white hover:bg-white/15 transition-colors"
+            className="p-2 rounded-xl surface-pill text-secondary hover:text-primary transition-colors"
           >
             <X className="w-5 h-5" />
           </button>

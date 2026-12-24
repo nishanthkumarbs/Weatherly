@@ -37,21 +37,21 @@ export function SunMoonTracker() {
             <Sun className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-bold text-base text-white">Sun &amp; Moon Astronomy</h3>
-            <p className="text-xs text-slate-400">Daylight trajectory &amp; lunar cycle</p>
+            <h3 className="font-bold text-base text-primary">Sun &amp; Moon Astronomy</h3>
+            <p className="text-xs text-muted">Daylight trajectory &amp; lunar cycle</p>
           </div>
         </div>
 
-        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 text-slate-300">
+        <span className="text-xs font-semibold px-2.5 py-1 rounded-full surface-pill border border-subtle text-secondary">
           {isDay ? 'Daytime' : 'Nighttime'}
         </span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Sun Trajectory Arc */}
-        <div className="p-4 rounded-2xl bg-black/30 border border-white/5 space-y-4">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span className="flex items-center gap-1.5 text-amber-300 font-semibold">
+        <div className="p-4 rounded-2xl surface-subcard border border-subtle space-y-4">
+          <div className="flex items-center justify-between text-xs text-muted">
+            <span className="flex items-center gap-1.5 text-amber-400 font-semibold">
               <Sunrise className="w-4 h-4" /> Sunrise {sunriseStr}
             </span>
             <span className="flex items-center gap-1.5 text-orange-400 font-semibold">
@@ -61,14 +61,14 @@ export function SunMoonTracker() {
 
           {/* SVG Sun Arc */}
           <div className="relative w-full h-24 flex items-end justify-center overflow-hidden">
-            <svg viewBox="0 0 200 100" className="w-full h-full stroke-slate-800">
+            <svg viewBox="0 0 200 100" className="w-full h-full">
               {/* Arc background */}
               <path
                 d="M 20 90 A 80 80 0 0 1 180 90"
                 fill="none"
                 strokeWidth="4"
                 strokeDasharray="4 4"
-                className="stroke-white/20"
+                stroke="var(--surface-track)"
               />
               {/* Progress Arc */}
               {isDay && (
@@ -96,17 +96,17 @@ export function SunMoonTracker() {
           </div>
 
           <div className="space-y-1.5 pt-1">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+            <div className="flex items-center justify-between text-xs text-muted">
               {isDay ? (
                 <span>
-                  Daylight remaining: <strong className="text-white">{Math.round((sunset - now) / 3600)}h {Math.round(((sunset - now) % 3600) / 60)}m</strong>
+                  Daylight remaining: <strong className="text-primary">{Math.round((sunset - now) / 3600)}h {Math.round(((sunset - now) % 3600) / 60)}m</strong>
                 </span>
               ) : (
                 <span>Sun below local horizon</span>
               )}
-              <span className="font-mono text-amber-300 text-[11px]">{Math.round(daylightProgress)}% elapsed</span>
+              <span className="font-mono text-amber-400 text-[11px]">{Math.round(daylightProgress)}% elapsed</span>
             </div>
-            <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+            <div className="h-1.5 w-full surface-track rounded-full overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-amber-400 via-amber-300 to-orange-500 rounded-full transition-all duration-700"
                 style={{ width: `${daylightProgress}%` }}
@@ -116,17 +116,17 @@ export function SunMoonTracker() {
         </div>
 
         {/* Moon Phase Details */}
-        <div className="p-4 rounded-2xl bg-black/30 border border-white/5 flex items-center justify-between gap-4">
+        <div className="p-4 rounded-2xl surface-subcard border border-subtle flex items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-indigo-300 font-semibold text-xs">
               <Moon className="w-4 h-4" />
               <span>Lunar Phase</span>
             </div>
-            <h4 className="text-lg font-bold text-white">{moonName}</h4>
-            <p className="text-xs text-slate-400">
-              Illumination: <strong className="text-white">{moonIllumination}%</strong>
+            <h4 className="text-lg font-bold text-primary">{moonName}</h4>
+            <p className="text-xs text-muted">
+              Illumination: <strong className="text-primary">{moonIllumination}%</strong>
             </p>
-            <div className="h-1.5 w-32 bg-slate-800 rounded-full overflow-hidden mt-2">
+            <div className="h-1.5 w-32 surface-track rounded-full overflow-hidden mt-2">
               <div
                 className="h-full bg-indigo-400 rounded-full"
                 style={{ width: `${moonIllumination}%` }}

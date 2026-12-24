@@ -82,8 +82,8 @@ export function WeatherDashboard() {
         <div className="w-16 h-16 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center mx-auto">
           <AlertTriangle className="w-8 h-8" />
         </div>
-        <h2 className="text-xl font-bold text-white">Weather Data Unavailable</h2>
-        <p className="text-sm text-slate-400 leading-relaxed">{error}</p>
+        <h2 className="text-xl font-bold text-primary">Weather Data Unavailable</h2>
+        <p className="text-sm text-muted leading-relaxed">{error}</p>
         <button
           type="button"
           onClick={() => refreshWeather()}

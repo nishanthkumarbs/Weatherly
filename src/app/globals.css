@@ -5,7 +5,18 @@
   --background: #0b0f19;
   --foreground: #f3f4f6;
   --card-bg: rgba(18, 24, 38, 0.72);
-  --card-border: rgba(255, 255, 255, 0.08);
+  --card-border: rgba(255, 255, 255, 0.1);
+  --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);
+  --surface-header: rgba(2, 6, 23, 0.65);
+  --surface-popover: rgba(15, 23, 42, 0.96);
+  --surface-subcard: rgba(0, 0, 0, 0.3);
+  --surface-pill: rgba(255, 255, 255, 0.07);
+  --surface-input: rgba(15, 23, 42, 0.85);
+  --surface-track: #1e293b;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
   --accent-cyan: #06b6d4;
   --accent-blue: #3b82f6;
   --accent-purple: #8b5cf6;
@@ -13,9 +24,20 @@
 
 .light-theme {
   --background: #f0f4f8;
-  --foreground: #111827;
-  --card-bg: rgba(255, 255, 255, 0.85);
-  --card-border: rgba(0, 0, 0, 0.08);
+  --foreground: #0f172a;
+  --card-bg: rgba(255, 255, 255, 0.86);
+  --card-border: rgba(15, 23, 42, 0.12);
+  --card-shadow: 0 8px 28px 0 rgba(15, 23, 42, 0.08);
+  --surface-header: rgba(255, 255, 255, 0.82);
+  --surface-popover: rgba(255, 255, 255, 0.97);
+  --surface-subcard: rgba(241, 245, 249, 0.85);
+  --surface-pill: rgba(15, 23, 42, 0.06);
+  --surface-input: rgba(255, 255, 255, 0.92);
+  --surface-track: #cbd5e1;
+  --border-subtle: rgba(15, 23, 42, 0.12);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
   --accent-cyan: #0891b2;
   --accent-blue: #2563eb;
   --accent-purple: #7c3aed;
@@ -29,13 +51,96 @@ body {
   transition: background 0.5s ease, color 0.3s ease;
 }
 
+/* Semantic Theme Utilities */
+.text-primary {
+  color: var(--text-primary);
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.surface-header {
+  background-color: var(--surface-header);
+  border-color: var(--border-subtle);
+}
+
+.surface-popover {
+  background-color: var(--surface-popover);
+  border-color: var(--border-subtle);
+}
+
+.surface-subcard {
+  background-color: var(--surface-subcard);
+  border-color: var(--border-subtle);
+}
+
+.surface-pill {
+  background-color: var(--surface-pill);
+  border-color: var(--border-subtle);
+}
+
+.surface-input {
+  background-color: var(--surface-input);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.surface-track {
+  background-color: var(--surface-track);
+}
+
+.border-subtle {
+  border-color: var(--border-subtle);
+}
+
+/* Light-theme readability adjustments for accent text */
+.light-theme .text-cyan-300,
+.light-theme .text-cyan-400 {
+  color: #0e7490;
+}
+
+.light-theme .text-sky-300,
+.light-theme .text-sky-400 {
+  color: #0369a1;
+}
+
+.light-theme .text-teal-300,
+.light-theme .text-teal-400 {
+  color: #0f766e;
+}
+
+.light-theme .text-amber-300,
+.light-theme .text-amber-400 {
+  color: #b45309;
+}
+
+.light-theme .text-rose-300,
+.light-theme .text-rose-400 {
+  color: #be123c;
+}
+
+.light-theme .text-emerald-300,
+.light-theme .text-emerald-400 {
+  color: #047857;
+}
+
+.light-theme .text-indigo-300,
+.light-theme .text-indigo-400 {
+  color: #4338ca;
+}
+
 /* Glassmorphic Cards */
 .glass-panel {
   background: var(--card-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--card-border);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);
+  box-shadow: var(--card-shadow);
   border-radius: 1.25rem;
 }
 
@@ -44,15 +149,14 @@ body {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--card-border);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);
+  box-shadow: var(--card-shadow);
   border-radius: 1.25rem;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .glass-panel-interactive:hover {
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: rgba(56, 189, 248, 0.35);
   transform: translateY(-2px);
-  box-shadow: 0 12px 36px 0 rgba(0, 0, 0, 0.35);
 }
 
 /* Custom Scrollbar for hourly scroll */
@@ -62,20 +166,20 @@ body {
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(148, 163, 184, 0.12);
   border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(148, 163, 184, 0.35);
   border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.35);
+  background: rgba(148, 163, 184, 0.55);
 }
 
-/* Leaflet dark theme fix */
+/* Leaflet theme fix */
 .leaflet-container {
   width: 100%;
   height: 100%;
@@ -83,6 +187,10 @@ body {
   background-color: #111827 !important;
   font-family: inherit !important;
   z-index: 10 !important;
+}
+
+.light-theme .leaflet-container {
+  background-color: #e2e8f0 !important;
 }
 
 .leaflet-bar a {
@@ -99,7 +207,6 @@ body {
 .dark .map-tiles-base {
   filter: brightness(0.65) invert(1) contrast(2.4) hue-rotate(185deg) saturate(0.35);
 }
-
 
 /* Subtle Rain Animation */
 @keyframes rainFall {

@@ -45,27 +45,27 @@ export function WidgetContainer({ id, children }: WidgetContainerProps) {
   return (
     <div ref={setNodeRef} style={style} className="relative group/widget transition-all">
       {/* Reorder & control bar overlay */}
-      <div className="absolute top-3 right-3 z-30 opacity-0 group-hover/widget:opacity-100 transition-opacity bg-slate-900/90 backdrop-blur-md border border-white/15 rounded-xl p-1 flex items-center gap-1 shadow-lg">
+      <div className="absolute top-3 right-3 z-30 opacity-0 group-hover/widget:opacity-100 transition-opacity surface-popover backdrop-blur-md border border-subtle rounded-xl p-1 flex items-center gap-1 shadow-lg">
         {/* Dedicated Drag Handle */}
         <button
           type="button"
           {...attributes}
           {...listeners}
           title="Drag to reorder card"
-          className="cursor-grab active:cursor-grabbing p-1 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-white/10 flex items-center gap-0.5 text-[10px] font-semibold transition-colors"
+          className="cursor-grab active:cursor-grabbing p-1 rounded-lg text-muted hover:text-cyan-400 surface-pill flex items-center gap-0.5 text-[10px] font-semibold transition-colors"
         >
           <GripVertical className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Drag</span>
         </button>
 
-        <div className="h-3 w-px bg-white/15 mx-0.5" />
+        <div className="h-3 w-px border-subtle border-l mx-0.5" />
 
         <button
           type="button"
           onClick={() => moveWidget(id, 'up')}
           disabled={isFirst}
           title="Move widget up"
-          className="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent"
+          className="p-1 rounded-lg text-secondary hover:text-primary disabled:opacity-30"
         >
           <ChevronUp className="w-3.5 h-3.5" />
         </button>
@@ -75,7 +75,7 @@ export function WidgetContainer({ id, children }: WidgetContainerProps) {
           onClick={() => moveWidget(id, 'down')}
           disabled={isLast}
           title="Move widget down"
-          className="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent"
+          className="p-1 rounded-lg text-secondary hover:text-primary disabled:opacity-30"
         >
           <ChevronDown className="w-3.5 h-3.5" />
         </button>
@@ -84,7 +84,7 @@ export function WidgetContainer({ id, children }: WidgetContainerProps) {
           type="button"
           onClick={() => toggleWidget(id)}
           title="Hide this widget"
-          className="p-1 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-white/10"
+          className="p-1 rounded-lg text-muted hover:text-rose-400"
         >
           <EyeOff className="w-3.5 h-3.5" />
         </button>
