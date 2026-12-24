@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   getSubscriptions,
+  getPushStorageMode,
   sendNotificationToSubscription,
   PushSubscriptionItem,
 } from '@/services/push-subscriptions';
+import { serverCache } from '@/services/cache';
 
 export async function GET(request: NextRequest) {
   try {
@@ -18,7 +20,11 @@ export async function GET(request: NextRequest) {
 
     const subscribers = await getSubscriptions();
     if (subscribers.length === 0) {
-      return NextResponse.json({ message: 'No active subscribers to check' });
+      return NextResponse.json({
+        success: true,
+        storageMode: getPushStorageMode(),
+        message: 'No active subscribers to check',
+      });
     }
 
     // Group subscribers by rounded location to avoid duplicate NWS calls
@@ -34,7 +40,7 @@ export async function GET(request: NextRequest) {
 
     let alertsTriggered = 0;
 
-    for (const { lat, lon, subs } of byLocation.values()) {
+    for (const [locKey, { lat, lon, subs }] of byLocation.entries()) {
       try {
         const nwsUrl = `https://api.weather.gov/alerts/active?point=${lat.toFixed(4)},${lon.toFixed(4)}`;
         const res = await fetch(nwsUrl, {
@@ -50,7 +56,13 @@ export async function GET(request: NextRequest) {
         const features = data.features || [];
         if (features.length === 0) continue;
 
+        const alertId = features[0].id || features[0].properties?.id || features[0].properties?.event;
         const firstAlert = features[0].properties;
+        const dedupKey = `nws_sent_${locKey}_${alertId}`;
+
+        // Avoid re-notifying for the same active alert within 6 hours
+        if (serverCache.has(dedupKey)) continue;
+
         const results = await Promise.allSettled(
           subs.map((sub) =>
             sendNotificationToSubscription(sub, {
@@ -60,7 +72,11 @@ export async function GET(request: NextRequest) {
             })
           )
         );
-        alertsTriggered += results.filter((r) => r.status === 'fulfilled').length;
+        const sent = results.filter((r) => r.status === 'fulfilled').length;
+        if (sent > 0) {
+          serverCache.set(dedupKey, true, 6 * 3600);
+          alertsTriggered += sent;
+        }
       } catch (e) {
         console.warn(`Could not check NWS alerts for ${lat},${lon}:`, e);
       }
@@ -68,6 +84,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
+      storageMode: getPushStorageMode(),
       subscribersChecked: subscribers.length,
       locationsChecked: byLocation.size,
       alertsTriggered,
