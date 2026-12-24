@@ -1,9 +1,8 @@
 'use client';
 
 import React from 'react';
-import { useWeather } from '@/lib/context/WeatherContext';
-import { useWidgetOrder } from '@/lib/context/WidgetOrderContext';
-import { WidgetId } from '@/lib/types/weather';
+import { useWeather, useWidgetOrder } from '@/contexts';
+import { WidgetId } from '@/types/weather';
 
 import {
   DndContext,
@@ -20,21 +19,23 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 
-import { SevereAlertBanner } from '@/components/alerts/SevereAlertBanner';
-import { CurrentHeroCard } from '@/components/forecast/CurrentHeroCard';
-import { MinutelyNowcast } from '@/components/forecast/MinutelyNowcast';
-import { HourlyForecastChart } from '@/components/forecast/HourlyForecastChart';
-import { DailyForecastList } from '@/components/forecast/DailyForecastList';
-import { ConditionsGrid } from '@/components/forecast/ConditionsGrid';
-import { HistoricalTrends } from '@/components/forecast/HistoricalTrends';
-import { AirQualityWidget } from '@/components/airquality/AirQualityWidget';
-import { PollenWidget } from '@/components/airquality/PollenWidget';
-import { SunMoonTracker } from '@/components/astronomy/SunMoonTracker';
-import { ActivityRecommendations } from '@/components/activities/ActivityRecommendations';
-import { MapWidgetWrapper } from '@/components/map/MapWidgetWrapper';
+import {
+  SevereAlertBanner,
+  CurrentHeroCard,
+  MinutelyNowcast,
+  HourlyForecastChart,
+  DailyForecastList,
+  ConditionsGrid,
+  HistoricalTrends,
+  AirQualityWidget,
+  PollenWidget,
+  SunMoonTracker,
+  ActivityRecommendations,
+  MapWidgetWrapper,
+  WeatherMapModal,
+} from '@/components/widgets';
 import { WidgetContainer } from '@/components/dashboard/WidgetContainer';
 import { WidgetCustomizer } from '@/components/dashboard/WidgetCustomizer';
-import { WeatherMapModal } from '@/components/map/WeatherMapModal';
 import { AlertTriangle, RotateCw } from 'lucide-react';
 
 export function WeatherDashboard() {

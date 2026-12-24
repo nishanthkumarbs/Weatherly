@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { pushSubscriptions, sendNotificationToAll } from '@/lib/api/push-subscriptions';
+import { NextResponse } from 'next/server';
+import { pushSubscriptions, sendNotificationToAll } from '@/services/push-subscriptions';
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     if (pushSubscriptions.length === 0) {
       return NextResponse.json({ message: 'No active subscribers to check' });

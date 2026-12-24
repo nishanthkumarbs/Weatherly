@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getWeatherData } from '@/lib/api/weather-service';
+import { getWeatherData } from '@/services/weather-service';
 
 export async function GET(request: NextRequest) {
   try {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { searchLocations, reverseGeocode } from '@/lib/api/openweather';
+import { searchLocations, reverseGeocode } from '@/services/openweather';
 
 export async function GET(request: NextRequest) {
   try {

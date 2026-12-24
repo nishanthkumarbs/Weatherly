@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { serverCache } from '@/lib/api/cache';
+import { serverCache } from '@/services/cache';
 
 export async function GET(request: NextRequest) {
   try {

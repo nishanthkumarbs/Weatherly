@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { sendNotificationToAll, pushSubscriptions } from '@/lib/api/push-subscriptions';
+import { sendNotificationToAll, pushSubscriptions } from '@/services/push-subscriptions';
 
 export async function POST(request: NextRequest) {
   try {

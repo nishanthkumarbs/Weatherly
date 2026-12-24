@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { addSubscription, removeSubscription, VAPID_PUBLIC_KEY } from '@/lib/api/push-subscriptions';
+import { addSubscription, removeSubscription, VAPID_PUBLIC_KEY } from '@/services/push-subscriptions';
 
 export async function GET() {
   return NextResponse.json({ publicKey: VAPID_PUBLIC_KEY });
