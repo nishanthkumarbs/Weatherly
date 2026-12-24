@@ -10,7 +10,7 @@ import {
   getWindCompass,
 } from '@/utils';
 import { WeatherIcon } from '@/components/ui/WeatherIcon';
-import { MapPin, ArrowUp, ArrowDown, Droplets, Wind, Gauge, Compass } from 'lucide-react';
+import { MapPin, ArrowUp, ArrowDown, Droplets, Wind, Gauge, Compass, Bookmark } from 'lucide-react';
 
 interface NormalComparison {
   tenYearAvg: number;
@@ -19,7 +19,7 @@ interface NormalComparison {
 }
 
 export function CurrentHeroCard() {
-  const { data } = useWeather();
+  const { data, isCurrentLocationSaved, toggleSaveCurrentLocation } = useWeather();
   const { tempUnit, speedUnit, pressureUnit } = useUnits();
   const [normalComparison, setNormalComparison] = useState<NormalComparison | null>(null);
 
@@ -74,6 +74,20 @@ export function CurrentHeroCard() {
               {data.location.country && (
                 <span className="text-muted font-normal">({data.location.country})</span>
               )}
+              <button
+                type="button"
+                onClick={toggleSaveCurrentLocation}
+                title={isCurrentLocationSaved ? 'Remove from watchlist' : 'Pin city to watchlist'}
+                aria-label={isCurrentLocationSaved ? 'Remove from watchlist' : 'Pin city to watchlist'}
+                className={`ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-all ${
+                  isCurrentLocationSaved
+                    ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
+                    : 'surface-pill text-muted border-subtle hover:text-cyan-400'
+                }`}
+              >
+                <Bookmark className={`w-3 h-3 ${isCurrentLocationSaved ? 'fill-current' : ''}`} />
+                <span>{isCurrentLocationSaved ? 'Pinned' : 'Pin'}</span>
+              </button>
             </div>
             <p className="text-xs text-muted font-medium">
               {formattedDate} • Updated at {formattedTime}

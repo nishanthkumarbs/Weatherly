@@ -1,4 +1,5 @@
 export { Header } from './Header';
 export { Providers } from './Providers';
 export { PwaRegister } from './PwaRegister';
+export { SavedLocationsBar } from './SavedLocationsBar';
 export { WeatherBackground } from './WeatherBackground';

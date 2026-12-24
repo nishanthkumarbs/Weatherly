@@ -36,6 +36,7 @@ import {
 } from '@/components/widgets';
 import { WidgetContainer } from '@/components/dashboard/WidgetContainer';
 import { WidgetCustomizer } from '@/components/dashboard/WidgetCustomizer';
+import { SavedLocationsBar } from '@/components/layout';
 import { AlertTriangle, RotateCw } from 'lucide-react';
 
 export function WeatherDashboard() {
@@ -175,6 +176,9 @@ export function WeatherDashboard() {
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      {/* Saved Locations Watchlist */}
+      <SavedLocationsBar />
+
       {/* Offline Mode Indicator */}
       {isOffline && (
         <div className="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs flex items-center justify-between shadow-lg">
